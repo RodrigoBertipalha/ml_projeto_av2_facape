@@ -1,15 +1,15 @@
 seed: 42
 
 data:
-  path: data\processed\base_celula_ano.parquet
+  path: data/processed/base_celula_ano.parquet
   use_fake_data: false
 
   # Identificação e organização
-  group_col: municipio
+  group_col: bloco_espacial   # 143 blocos de 10 km (D11); municipio só tem 2 grupos
   time_col: ano
   target: alvo
 
-  # Variáveis numéricas reais
+  # Variáveis numéricas reais (identificadores como cell_id, uf, municipio ficam de fora)
   numeric_features:
     - pct_veg_nativa_t2
     - focos_t1
@@ -17,19 +17,20 @@ data:
     - chuva_t1_mm
     - dist_via_principal_km
     - desmat_acum_t1
+    - alvo_t1
 
-  # Variáveis categóricas
-  categorical_features:
-    - uf
+  # Variáveis categóricas (uf removida: com 2 municípios ela identifica o local)
+  categorical_features: []
 
 split:
   train_end_year: 2022
   test_start_year: 2023
-  test_end_year: 2024
+  test_end_year: 2025
 
 cv:
-  n_splits: 2
-  scoring: neg_root_mean_squared_error
+  n_splits: 5
+  n_repeats: 3                # 5x3 (RQ-EST-01)
+  scoring: average_precision  # PR-AUC
 
 preprocessing:
   numeric_impute_strategy: median
@@ -43,10 +44,13 @@ model:
     n_estimators: 200
     max_depth: 8
     min_samples_leaf: 5
+    class_weight: balanced
     n_jobs: -1
 
-  ridge:
-    alpha: 1.0
+  logistic:
+    C: 1.0
+    class_weight: balanced
+    max_iter: 1000
 
 fake_data:
   n_municipios: 60
