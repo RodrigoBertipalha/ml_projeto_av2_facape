@@ -1,0 +1,9 @@
+run_id,timestamp_utc,task,model,split,n_train,n_test,pos_rate_train,pos_rate_test,n_missing_lag,pr_auc,precision,recall,f1,git_commit,config,seed,notes
+20261128T214222Z_persistence_t-1,2026-11-28T21:42:22+00:00,baseline,persistence_t-1,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.149,0.3135,0.3,0.3066,171264e,base.yaml,42,desmatou em t-1 -> prevê t; sem t-1 => 0
+20261128T214222Z_majority_class,2026-11-28T21:42:22+00:00,baseline,majority_class,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.0785,0.0,0.0,0.0,171264e,base.yaml,42,classe do treino=0; PR-AUC = prevalência do teste
+20261128T215722Z_persistence_t-1,2026-11-28T21:57:22+00:00,baseline,persistence_t-1,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.149,0.3135,0.3,0.3066,bf885fb,base.yaml,42,desmatou em t-1 -> prevê t; sem t-1 => 0
+20261128T215722Z_majority_class,2026-11-28T21:57:22+00:00,baseline,majority_class,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.0785,0.0,0.0,0.0,bf885fb,base.yaml,42,classe do treino=0; PR-AUC = prevalência do teste
+20261128T221401Z_persistence_t-1,2026-11-28T22:14:01+00:00,baseline,persistence_t-1,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.149,0.3135,0.3,0.3066,bf885fb,base.yaml,42,desmatou em t-1 -> prevê t; sem t-1 => 0
+20261128T221401Z_majority_class,2026-11-28T22:14:01+00:00,baseline,majority_class,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.0785,0.0,0.0,0.0,bf885fb,base.yaml,42,classe do treino=0; PR-AUC = prevalência do teste
+20261128T221456Z_persistence_t-1,2026-11-28T22:14:56+00:00,baseline,persistence_t-1,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.149,0.3135,0.3,0.3066,bf885fb,base.yaml,42,desmatou em t-1 -> prevê t; sem t-1 => 0
+20261128T221456Z_majority_class,2026-11-28T22:14:56+00:00,baseline,majority_class,train<=2022|test 2023-2025,67668,33834,0.056,0.0785,0,0.0785,0.0,0.0,0.0,bf885fb,base.yaml,42,classe do treino=0; PR-AUC = prevalência do teste
