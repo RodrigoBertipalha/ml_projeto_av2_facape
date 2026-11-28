@@ -57,3 +57,8 @@ fake_data:
   start_year: 2018
   end_year: 2024
   missing_rate: 0.08
+  
+baseline:
+  lag_col: alvo_t1            # coluna t-1 pronta da base (a mesma usada pelo modelo)
+  missing_lag: zero           # célula sem t-1 => prevê 0
+  runs_csv: experiments/runs.csv
