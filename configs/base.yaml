@@ -1,1 +1,55 @@
 seed: 42
+
+data:
+  path: data\processed\base_celula_ano.parquet
+  use_fake_data: false
+
+  # Identificação e organização
+  group_col: municipio
+  time_col: ano
+  target: alvo
+
+  # Variáveis numéricas reais
+  numeric_features:
+    - pct_veg_nativa_t2
+    - focos_t1
+    - focos_5km_t1
+    - chuva_t1_mm
+    - dist_via_principal_km
+    - desmat_acum_t1
+
+  # Variáveis categóricas
+  categorical_features:
+    - uf
+
+split:
+  train_end_year: 2022
+  test_start_year: 2023
+  test_end_year: 2024
+
+cv:
+  n_splits: 2
+  scoring: neg_root_mean_squared_error
+
+preprocessing:
+  numeric_impute_strategy: median
+  categorical_impute_strategy: most_frequent
+  scale_numeric: true
+
+model:
+  name: random_forest
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 8
+    min_samples_leaf: 5
+    n_jobs: -1
+
+  ridge:
+    alpha: 1.0
+
+fake_data:
+  n_municipios: 60
+  start_year: 2018
+  end_year: 2024
+  missing_rate: 0.08
