@@ -1,9 +1,10 @@
-"""Pipeline de ML: pré-processamento + modelo, split temporal e GroupKFold.
+"""Pipeline de ML (classificação): pré-processamento + modelo, split temporal e GroupKFold.
 
 Requisitos: RQ-PRE-02, RQ-PRE-03
 - Pipeline + ColumnTransformer (imputação e padronização ajustadas só no treino)
 - Split temporal: treino até 2022, teste 2023-2024
-- Validação cruzada com GroupKFold por município
+- Validação cruzada GroupKFold por bloco espacial (10 km), repetida
+- Alvo binário (desmatou >= 1 ha) -> classificadores e PR-AUC
 - Parâmetros lidos de configs/base.yaml
 
 Uso:  python -m src.pipeline [--config configs/base.yaml]
@@ -17,10 +18,10 @@ import numpy as np
 import pandas as pd
 import yaml
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import GroupKFold, cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -46,10 +47,12 @@ def make_fake_data(cfg: dict) -> pd.DataFrame:
     n = len(df)
     for c in d["numeric_features"]:
         df[c] = rng.normal(size=n)
-    df[d["categorical_features"][0]] = rng.choice(["A", "B", "C"], size=n)
+    for c in d["categorical_features"]:
+        df[c] = rng.choice(["A", "B", "C"], size=n)
     efeito_muni = df[d["group_col"]].map({m: rng.normal() for m in munis})
-    df[d["target"]] = (2 * df[d["numeric_features"][0]] - df[d["numeric_features"][1]]
-                       + efeito_muni + rng.normal(scale=0.5, size=n))
+    logito = (2 * df[d["numeric_features"][0]] - df[d["numeric_features"][1]]
+              + efeito_muni - 3)
+    df[d["target"]] = (rng.random(n) < 1 / (1 + np.exp(-logito))).astype(int)
     cols = d["numeric_features"] + d["categorical_features"]
     mask = rng.random((n, len(cols))) < fk["missing_rate"]
     df[cols] = df[cols].mask(mask)
@@ -108,18 +111,18 @@ def build_preprocessor(cfg: dict) -> ColumnTransformer:
         ("imputer", SimpleImputer(strategy=p["categorical_impute_strategy"])),
         ("onehot", OneHotEncoder(handle_unknown="ignore")),
     ]
-    return ColumnTransformer([
-        ("num", Pipeline(num_steps), d["numeric_features"]),
-        ("cat", Pipeline(cat_steps), d["categorical_features"]),
-    ])
+    blocos = [("num", Pipeline(num_steps), d["numeric_features"])]
+    if d["categorical_features"]:
+        blocos.append(("cat", Pipeline(cat_steps), d["categorical_features"]))
+    return ColumnTransformer(blocos)
 
 
 def build_model(cfg: dict):
     name = cfg["model"]["name"]
     if name == "random_forest":
-        return RandomForestRegressor(random_state=cfg["seed"], **cfg["model"]["random_forest"])
-    if name == "ridge":
-        return Ridge(**cfg["model"]["ridge"])
+        return RandomForestClassifier(random_state=cfg["seed"], **cfg["model"]["random_forest"])
+    if name == "logistic":
+        return LogisticRegression(random_state=cfg["seed"], **cfg["model"]["logistic"])
     raise ValueError(f"Modelo desconhecido: {name}")
 
 
@@ -129,24 +132,30 @@ def build_pipeline(cfg: dict) -> Pipeline:
 
 # ---------------------------------------------------------------- avaliação
 def cross_validate_grouped(pipe: Pipeline, train: pd.DataFrame, cfg: dict) -> np.ndarray:
-    """GroupKFold por município, só no treino. O pipeline é reajustado em cada
-    fold, então imputação/padronização nunca veem o fold de validação."""
-    d = cfg["data"]
+    """GroupKFold por bloco espacial, só no treino, repetido n_repeats vezes
+    (a cada repetição os blocos são embaralhados com outra semente). O pipeline
+    é reajustado em cada fold, então imputação/padronização nunca veem o fold
+    de validação."""
+    d, c = cfg["data"], cfg["cv"]
     feats = d["numeric_features"] + d["categorical_features"]
-    cv = GroupKFold(n_splits=cfg["cv"]["n_splits"])
-    return cross_val_score(pipe, train[feats], train[d["target"]],
-                           groups=train[d["group_col"]], cv=cv,
-                           scoring=cfg["cv"]["scoring"])
+    scores = []
+    for r in range(c.get("n_repeats", 1)):
+        cv = GroupKFold(n_splits=c["n_splits"], shuffle=True,
+                        random_state=cfg["seed"] + r)
+        scores.append(cross_val_score(pipe, train[feats], train[d["target"]],
+                                      groups=train[d["group_col"]], cv=cv,
+                                      scoring=c["scoring"]))
+    return np.concatenate(scores)
 
 
 def evaluate(pipe: Pipeline, test: pd.DataFrame, cfg: dict) -> dict:
     d = cfg["data"]
     feats = d["numeric_features"] + d["categorical_features"]
-    pred = pipe.predict(test[feats])
+    proba = pipe.predict_proba(test[feats])[:, 1]
     y = test[d["target"]]
-    return {"rmse": float(np.sqrt(mean_squared_error(y, pred))),
-            "mae": float(mean_absolute_error(y, pred)),
-            "r2": float(r2_score(y, pred))}
+    return {"pr_auc": float(average_precision_score(y, proba)),
+            "roc_auc": float(roc_auc_score(y, proba)),
+            "prevalencia": float(y.mean())}
 
 
 def run(config_path: str | Path = DEFAULT_CONFIG) -> dict:
@@ -158,13 +167,14 @@ def run(config_path: str | Path = DEFAULT_CONFIG) -> dict:
 
     pipe = build_pipeline(cfg)
     scores = cross_validate_grouped(pipe, train, cfg)
-    print(f"GroupKFold({cfg['cv']['n_splits']}) {cfg['cv']['scoring']}: "
+    print(f"GroupKFold({cfg['cv']['n_splits']}x{cfg['cv'].get('n_repeats', 1)}) {cfg['cv']['scoring']}: "
           f"{scores.mean():.3f} ± {scores.std():.3f}")
 
     feats = d["numeric_features"] + d["categorical_features"]
     pipe.fit(train[feats], train[d["target"]])  # ajuste final só no treino
     metrics = evaluate(pipe, test, cfg)
-    print("Teste 2023-2024:", {k: round(v, 3) for k, v in metrics.items()})
+    s = cfg["split"]
+    print(f"Teste {s['test_start_year']}-{s['test_end_year']}:", {k: round(v, 3) for k, v in metrics.items()})
     return {"cv_scores": scores, "test_metrics": metrics, "pipeline": pipe}
 
 
