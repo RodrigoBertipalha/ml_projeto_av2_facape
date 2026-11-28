@@ -4,7 +4,7 @@
 2. Classe majoritária: sempre prevê a classe mais frequente do treino.
 
 Métrica primária: PR-AUC (average precision), classe positiva = desmatou (1).
-Mesmo split temporal do pipeline (treino <= 2022, teste 2023-2024).
+Mesmo split temporal do pipeline (treino <= 2022, teste 2023-2025).
 Cada baseline vira uma linha em experiments/runs.csv.
 
 Uso:  python -m src.baselines [--config configs/base.yaml] [--fake]
