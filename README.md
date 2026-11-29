@@ -45,9 +45,7 @@ A licença MIT do repositório vale para o código, não para os dados. Cada bas
 
 A base derivada (`data/processed/`) herda as cláusulas de compartilhamento pela mesma licença do PRODES (CC BY-SA 4.0) e do OSM (ODbL) se for redistribuída.
 
-**LGPD:** a base não contém dados pessoais. Cada linha é uma célula de terreno de 1 km² num ano, sem informação sobre proprietários, ocupantes ou qualquer pessoa identificável; por isso a LGPD (Lei 13.709/2018) não se aplica.
-
-A base processada é publicada na release [`base-v1.0`](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0) sob CC BY-SA 4.0; a coluna `dist_via_principal_km` deriva do OpenStreetMap e está sujeita à ODbL 1.0. Créditos e condições em [licença dos dados](docs/LICENCA-DADOS.md).
+**LGPD:** a base não contém dados pessoais. Cada linha é uma célula de terreno de 1 km² num ano, sem informação sobre proprietários, ocupantes ou qualquer pessoa identificável; por isso a LGPD (Lei 13.709/2018) não se aplica. A redistribuição da base processada como release aguarda confirmação do professor sobre as licenças de compartilhamento pela mesma licença.
 
 ## Estrutura do repositório
 
@@ -71,20 +69,6 @@ slides/               Apresentação
 A estrutura completa exigida para a entrega também prevê arquivos de pipeline, experimentos, artigo e apresentação, a serem desenvolvidos nas respectivas tarefas.
 
 ## Reprodução
-
-### Base pronta (release)
-
-Para usar a base sem refazer o pipeline de dados, baixe-a da release
-[`base-v1.0`](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0)
-e confira o hash:
-
-```powershell
-gh release download base-v1.0 -R RodrigoBertipalha/projeto-ml-ods -p base_celula_ano.parquet -D data/processed
-(Get-FileHash data/processed/base_celula_ano.parquet -Algorithm SHA256).Hash
-# 53204C087C38F4C468F3D05E22D0EEBF66F94E2B7599525BCEF487A6B566763A
-```
-
-### Base a partir dos dados brutos
 
 MapBiomas e CHIRPS são exportados manualmente no Google Earth Engine
 ([MapBiomas](src/data/gee_mapbiomas.js) e [CHIRPS](src/data/gee_chirps.js))
@@ -120,8 +104,9 @@ python src/data/download.py
 python src/data/dicionario.py
 ```
 
-`make train` e `make all` retornam erro até o treinamento ser implementado. A base
-processada também pode ser baixada pronta da release (ver *Base pronta* acima).
+`make train` e `make all` retornam erro até o treinamento ser implementado. A
+redistribuição dos dados processados como release aguarda confirmação das licenças,
+conforme a seção de dados; não há download automático dessa base nesta etapa.
 
 ## Resultados
 
