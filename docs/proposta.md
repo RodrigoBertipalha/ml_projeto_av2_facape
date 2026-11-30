@@ -24,7 +24,7 @@ A PR-AUC será a métrica primária por avaliar a relação entre precisão e re
 
 O projeto busca apoiar órgãos ambientais e gestores públicos, beneficiando indiretamente as comunidades locais.
 
-Se o modelo indicar risco de desmatamento igual ou superior ao limiar c, definido na validação, a equipe de monitoramento ambiental priorizará a análise da célula por imagens de satélite em até sete dias.
+Se o modelo indicar risco de desmatamento igual ou superior ao limiar c, definido na validação, propõe-se que as equipes de monitoramento ambiental da Agência Estadual de Meio Ambiente (CPRH), em Pernambuco, e do Instituto do Meio Ambiente e Recursos Hídricos (INEMA), na Bahia, priorizem a análise da célula por imagens de satélite em até sete dias.
 
 Falsos positivos geram gastos desnecessários de monitoramento; falsos negativos deixam áreas ameaçadas sem acompanhamento preventivo.
 
