@@ -4,12 +4,18 @@ Projeto Integrador de Machine Learning — FACAPE, 2026.2.
 
 ## Configuração (uma vez por clone)
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+O ambiente Docker usa Python 3.13. Para usar a mesma versão localmente,
+instale Python 3.13 e crie o ambiente virtual com esse interpretador:
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 git config core.hooksPath .githooks   # ativa o bloqueio de arquivos > 20 MB no commit
 ```
+
+O comando de ativação acima é para Bash no Linux. A instalação das dependências
+foi verificada no contêiner com Python 3.13.
 
 Os dados (`data/raw/`, `data/interim/`, `data/processed/`) nunca são versionados.
 
@@ -78,21 +84,15 @@ ausentes e verifica seus hashes. Consulte [fontes de dados](docs/fontes-de-dados
 
 ### Ambiente em contêiner
 
-O Docker prepara o ambiente Python com dependências fixadas. A execução padrão
-verifica as bibliotecas e informa a semente; o treinamento ainda será implementado
-na T12/T13. Na raiz do projeto, com Docker instalado:
-
-```bash
-docker build -t projeto-ml .
-docker run --rm projeto-ml
-```
-
-A semente padrão é `42` e pode ser alterada com `-e SEED=123`. A imagem não
-inclui dados. Depois de obter os dados brutos, monte a pasta `data` para gerar a
+O Docker prepara o ambiente Python 3.13 com dependências fixadas. A execução padrão
+avalia os baselines com a base processada e registra os resultados e o ambiente;
+consulte [execução dos baselines](docs/docker-t13.md) para os comandos e os
+volumes necessários. A semente usada é definida em `configs/base.yaml`. A imagem
+não inclui dados. Depois de obter os dados brutos, monte a pasta `data` para gerar a
 grade e a base processada e preservá-las no computador:
 
 ```bash
-docker run --rm -v "$(pwd)/data:/app/data" projeto-ml make data
+docker run --rm -v "$(pwd)/data:/app/data" projeto-ml-ods make data
 ```
 
 `make data` executa `src/data/grade.py` e `src/features/construir_base.py`; a

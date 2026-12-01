@@ -1,6 +1,8 @@
-FROM python:3.11-slim@sha256:61e01f72680f86a5279ad510818ab7b2ee9f049822589d4e34e33e044360356c
+FROM python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50
 
 ENV SEED=42
+ARG GIT_COMMIT=desconhecido
+ENV GIT_COMMIT=${GIT_COMMIT}
 WORKDIR /app
 
 # libexpat1 é necessária para importar o rasterio.
@@ -12,4 +14,4 @@ COPY Makefile ./
 COPY configs/ ./configs/
 COPY src/ ./src/
 
-CMD ["python", "-c", "import os; import duckdb, geobr, geopandas, numpy, pandas, pyarrow, rasterio; print('Ambiente pronto. SEED=' + os.environ['SEED'] + '. Pipeline de treinamento ainda não implementado.')"]
+CMD ["python", "-m", "src.executar_baseline"]
