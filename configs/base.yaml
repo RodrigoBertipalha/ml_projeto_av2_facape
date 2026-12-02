@@ -33,6 +33,11 @@ cv:
   n_repeats: 3                # 5x3 (RQ-EST-01)
   scoring: average_precision  # PR-AUC
 
+evaluation:
+  bootstrap_reps: 1000
+  jobs: 1
+  report_dir: reports
+
 preprocessing:
   numeric_impute_strategy: median
   categorical_impute_strategy: most_frequent
