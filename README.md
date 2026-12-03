@@ -115,7 +115,12 @@ A avaliação dos modelos e a comparação com a linha de base ainda serão real
 ## Limitações
 
 O estudo se restringe a Petrolina e Juazeiro; não se propõe a generalizar para outros biomas nem a identificar infratores ou fiscalizar em tempo real. Entre os riscos estão o desbalanceamento, a qualidade dos dados, o vazamento de informações e a dependência espacial e temporal. O modelo não deve ser usado como evidência de infração ambiental.
+## Uso de inteligência artificial generativa
+Durante o desenvolvimento deste trabalho, foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code para auxiliar nas diferentes etapas do projeto. Na pesquisa acadêmica, essas ferramentas contribuíram para a busca de referências, a compreensão dos artigos científicos, a organização das informações e o apoio à escrita e revisão dos textos.
 
+Na parte técnica, foram utilizadas no planejamento e na distribuição das tarefas, na consulta aos requisitos do professor, na geração de scripts para construção e processamento da base de dados, na implementação e correção de códigos, na documentação técnica e no gerenciamento de issues, commits e pull requests no GitHub.
+
+A verificação dos conteúdos gerados com auxílio dessas ferramentas ocorreu por meio da revisão manual dos textos e códigos, da consulta às fontes originais, da conferência dos requisitos das tarefas e da validação das decisões técnicas pelos integrantes. Também foram realizadas validações com dados externos, regeneração da base de dados com conferência do hash SHA-256 e recálculo dos resultados numéricos apresentados no artigo.
 ## Integrantes
 
 - Rodrigo Otavio Bertipalha de Paula Martins

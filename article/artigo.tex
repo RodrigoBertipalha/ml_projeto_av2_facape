@@ -1,0 +1,103 @@
+% ============================================================
+% Artigo do Projeto AV2 — GXX (preencher)
+% Compilar: latexmk -pdf artigo.tex
+% Regra: tabelas e figuras entram por \input{} / \includegraphics{}
+%        do que os scripts geraram. Nunca digite números à mão.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Previsão de risco de desmatamento na Caatinga utilizando Machine Learning: um estudo em Petrolina (PE) e Juazeiro (BA)}
+\author{Rodrigo Otavio Bertipalha de Paula Martins \\ Pamela Cardoso Araujo \\ Lucas Henrique Cipriano Lima \\ Sebastião Araujo Rodrigues \\ Machine Learning --- FACAPE 2026.2}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% 120-180 palavras: problema, dados, método, resultado com número, decisão.
+preencher.
+\end{abstract}
+
+\section{Introdução}
+% ODS + meta numerada; problema local; pergunta; decisão; contribuição.
+O desmatamento na Caatinga é uma questão ambiental que reforça a necessidade de ações para preservar a vegetação nativa. De acordo com Arcoverde et al. \cite{arcoverde2024}, a remoção acumulada da vegetação nesse bioma aumentou de 29,54\% em 2000 para 43,05\% em 2023. Diante disso, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente à meta 15.3, que aborda o combate à desertificação e a recuperação de terras degradadas, além da meta 15.2, que se refere ao combate ao desmatamento \cite{gtagenda2030ods15}.
+
+O emprego de técnicas de Machine Learning pode auxiliar no monitoramento ambiental ao possibilitar a identificação de regiões com maior risco de desmatamento, conforme evidenciado no estudo de Cué La Rosa et al. \cite{cuelarosa2024}, realizado na Amazônia brasileira. Com base nessa possibilidade, este estudo busca avaliar a aplicação dessas técnicas nos municípios de Petrolina, em Pernambuco, e Juazeiro, na Bahia, utilizando dados históricos, ambientais e geoespaciais.
+
+Ganassoli et al. \cite{ganassoli2026} analisaram os fatores associados ao desmatamento na Caatinga piauiense por meio de técnicas estatísticas e de Machine Learning, identificando a existência de dependência espacial entre os municípios. Já Cué La Rosa et al. \cite{cuelarosa2024} utilizaram o algoritmo XGBoost para estimar áreas sob alerta de desmatamento na Amazônia brasileira, destacando a importância dos dados históricos para a previsão.
+
+Outros estudos também demonstram o potencial da utilização de modelos preditivos no monitoramento ambiental. Alves et al. \cite{alves2023}, ao avaliarem a plataforma PrevisIA, verificaram que 49,2\% do desmatamento observado ocorreu em áreas classificadas como de risco alto e muito alto. Rojas et al. \cite{rojas2021}, por sua vez, identificaram a importância da proximidade de áreas agrícolas e estradas na previsão do desmatamento, além de destacarem as limitações da aplicação do modelo em diferentes regiões. Diante dessas abordagens, este estudo diferencia-se por considerar a previsão anual do risco de desmatamento na Caatinga em escala local, utilizando dados específicos da região estudada.
+
+A partir desse objetivo, busca-se responder à seguinte pergunta de pesquisa: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina e Juazeiro com desempenho em PR-AUC superior à linha de base por persistência?
+
+Para responder a essa questão, propõe-se uma abordagem de classificação binária supervisionada, considerando células de 1 km$^2$ e dados de desmatamento no período de 2017 a 2025. A escolha da área sob a curva precisão-revocação (PR-AUC) como principal métrica de avaliação deve-se ao desbalanceamento das classes, conforme discutido por Saito e Rehmsmeier \cite{saito2015}. Também serão consideradas estratégias de validação espacial e temporal, pois ignorar essas dependências pode resultar em estimativas de desempenho excessivamente otimistas \cite{roberts2017}.
+
+A principal contribuição deste estudo é avaliar a capacidade dos modelos preditivos de auxiliar no monitoramento ambiental da região estudada. Caso o modelo indique um risco de desmatamento igual ou superior ao limiar $c$, estabelecido na validação, sugere-se que as equipes de monitoramento ambiental da Agência Estadual de Meio Ambiente (CPRH), em Pernambuco, e do Instituto do Meio Ambiente e Recursos Hídricos (INEMA), na Bahia, deem prioridade à análise da célula por meio de imagens de satélite em até sete dias.
+
+\section{Métodos}
+\subsection{Dados}
+% fonte, licença, recorte, volume, alvo, limpeza, LGPD.
+
+A área de estudo compreende os municípios de Petrolina (PE) e Juazeiro (BA), situados em margens opostas do rio São Francisco, no semiárido e integralmente no bioma Caatinga, com cerca de 11.280 km$^2$. A unidade de análise é a célula de 1 km$^2$ em um ano. A grade foi gerada no sistema SIRGAS 2000/UTM 24S, com origem alinhada a múltiplos de 1 km, sobre os limites municipais de 2022 do IBGE \cite{ibge2022}. Cada célula foi atribuída ao município que contém o seu centroide, o que evita dupla contagem na divisa estadual e reproduz a área oficial com erro inferior a 0,1\%. Resultaram 11.278 células, sendo 6.721 em Juazeiro e 4.557 em Petrolina. O período de análise abrange os anos-alvo de 2017 a 2025, com atributos derivados de dados de 2015 a 2024.
+
+Foram integradas seis bases públicas. O desmatamento provém do PRODES Caatinga, do INPE, sob licença CC BY-SA 4.0 \cite{prodescaatinga}. A cobertura da terra vem da Coleção 10 do MapBiomas, com 30 m de resolução e licença CC BY 4.0 \cite{souza2020}. Os focos de queimada vêm do Programa Queimadas do INPE, restritos ao satélite de referência, que é o adotado pelo programa para comparações entre anos \cite{bdqueimadas}. A precipitação é a do produto diário CHIRPS v2.0, com 0,05$^\circ$ de resolução e em domínio público \cite{funk2015}. As vias vêm do OpenStreetMap, sob licença ODbL \cite{openstreetmap2020}. Para os arquivos armazenados em \texttt{data/raw/}, registraram-se a origem, a data de acesso e o hash SHA-256, o que permite verificar os insumos utilizados na reconstrução da base. A malha municipal do IBGE foi obtida por meio do pacote \texttt{geobr}.
+
+As imagens do PRODES Caatinga de um ano $t$ datam de agosto a dezembro, de modo que o incremento de $t$ representa a supressão de vegetação ocorrida entre a imagem de $t-1$ e a de $t$. A célula é rotulada como positiva quando o incremento em seu interior é igual ou superior a 1 ha (0,01 km$^2$), a área mínima mapeável do PRODES. Esse limiar impede que fragmentos de polígonos vizinhos, com poucos metros quadrados dentro da célula, sejam contados como desmatamento. Os polígonos de reservatório, que correspondem a áreas alagadas por represas, foram excluídos. O ano de 2016 não foi usado como alvo: como não há incremento publicado para 2015, o incremento de 2016 acumula dois anos.
+
+Sete atributos descrevem cada observação, com informações anteriores ao período do rótulo, exceto pela limitação temporal da malha viária. São eles a proporção de vegetação nativa no MapBiomas de $t-2$, a precipitação acumulada e o número de focos de queimada, contados dentro da célula e em um raio de 5 km do seu centro. Precipitação e focos usam a janela de 1º de agosto de $t-2$ a 31 de julho de $t-1$. Completam o conjunto a fração da célula já desmatada até $t-1$, o indicador de desmatamento em $t-1$ e a distância à via principal mais próxima. O indicador de $t-1$ é também a entrada da linha de base por persistência. A contagem em raio foi adotada porque apenas 0,5\% das observações têm foco dentro da célula, contra 20,1\% no raio de 5 km.
+
+Essas janelas decorrem do controle de vazamento temporal. O período do rótulo começa na imagem PRODES de $t-1$ (entre agosto e dezembro de $t-1$), e nenhum atributo, com exceção da malha viária, utiliza informações posteriores a esse início: precipitação e focos terminam em 31 de julho de $t-1$; a fração desmatada e o indicador de desmatamento vão até a própria imagem de $t-1$, que marca o começo do período rotulado; e a vegetação nativa é a do MapBiomas de $t-2$. A malha viária, de data fixa, é discutida nas limitações. Pelo mesmo motivo, o MapBiomas de $t-1$, que pode já registrar derrubadas que o PRODES atribui a $t$, foi descartado. Também ficaram fora a área desmatada em $t$ e o acúmulo até $t$, que contêm o próprio alvo. Os identificadores de célula, ano e município não são usados como atributos. A divisão entre treino e teste é temporal: os anos-alvo de 2017 a 2022 formam o treino e os de 2023 a 2025, o teste, reservado para a avaliação final dos modelos. Dentro do treino, cada célula recebeu um bloco espacial de 10 $\times$ 10 km, em um total de 143 blocos, que serve de grupo na validação cruzada: células do mesmo bloco ficam sempre juntas no mesmo fold, como recomendado para dados com dependência espacial \cite{roberts2017}. As decisões e suas justificativas estão registradas no repositório do projeto (D1 a D11).
+
+A base final contém 101.502 observações (11.278 células em 9 anos), sem valores ausentes. Dessas, 6.447 são positivas (6,4\%), com variação anual entre 4,0\% (2017) e 10,5\% (2024), o que caracteriza um problema de classificação desbalanceada.
+
+Os dados têm limitações. O PRODES mapeia apenas o corte raso e não capta a degradação gradual da Caatinga \cite{arcoverde2024}, e o limiar de 1 ha ignora clareiras menores. O indicador de $t-1$ para o alvo de 2017 herda o incremento bienal de 2016. A malha viária é de janeiro de 2020, a versão histórica mais antiga disponível na Geofabrik, e, portanto, posterior ao período dos atributos dos alvos de 2017 a 2020. Para limitar esse efeito e o do esforço crescente de mapeamento, que multiplicou por 4,5 o comprimento de vias mapeadas no recorte entre 2016 e 2024, foram usadas apenas as vias principais, que cresceram cerca de 15\% entre 2016 e 2020. O efeito residual foi avaliado por ablação, treinando os modelos com e sem esse atributo: no teste, a diferença de PR-AUC foi de $-0,001$ nos três modelos, com intervalo de confiança de 95\% incluindo zero, e na validação o ganho foi pequeno (entre 0,004 e 0,006). Portanto, não foi detectado ganho de desempenho no teste com a inclusão da malha viária, embora esse resultado não elimine completamente a possibilidade de vazamento temporal residual. O satélite de referência detecta só parte dos focos, o que torna o atributo esparso. O pixel do CHIRPS, de cerca de 5,5 km, é maior que a célula, então a precipitação varia mais entre anos do que entre células. Por fim, o recorte de dois municípios limita a generalização para o restante do bioma.
+
+A base de dados utilizada neste estudo não contém informações pessoais. Cada registro corresponde a uma célula de terreno de 1 km$^2$ em determinado ano, sem informações sobre proprietários, ocupantes ou outras pessoas identificáveis. Dessa forma, o estudo não envolve o tratamento de dados pessoais, conforme o escopo da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+
+\subsection{Preparação e validação}
+% pipeline, split, CV repetida, ausência de vazamento.
+preencher.
+
+\subsection{Modelos e protocolo estatístico}
+% baseline + 3 famílias; folds idênticos; teste escolhido; efeito e IC.
+preencher.
+
+\section{Resultados}
+% \input{../reports/tables/tabela-comparativa.tex}
+% \includegraphics[width=\linewidth]{../reports/figures/figura-comparacao.png}
+preencher.
+
+\section{Discussão}
+% o que o modelo erra, por subgrupo, interpretação, ameaças à validade.
+preencher.
+
+O modelo tem como finalidade auxiliar no monitoramento ambiental dos municípios de Petrolina e Juazeiro. Este modelo não deve ser usado para identificar infratores, realizar fiscalização em tempo real ou comprovar infrações ambientais. Além disso, os resultados obtidos não devem ser generalizados para outros biomas sem uma avaliação prévia.
+
+\section{Conclusão}
+% resposta à pergunta, decisão recomendada, limitações, trabalho futuro.
+preencher.
+
+\section*{Disponibilidade}
+Código, dados (link/hash) e instruções: preencher (URL do repositório, tag
+\texttt{v1.0-entrega}, comando \texttt{docker run}).
+\section*{Declaração de uso de inteligência artificial generativa}
+
+Durante o desenvolvimento deste trabalho, foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code para auxiliar nas diferentes etapas do projeto. Na pesquisa acadêmica, essas ferramentas contribuíram para a busca de referências, a compreensão dos artigos científicos, a organização das informações e o apoio à escrita e revisão dos textos.
+
+Na parte técnica, foram utilizadas no planejamento e na distribuição das tarefas, na consulta aos requisitos do professor, na geração de scripts para construção e processamento da base de dados, na implementação e correção de códigos, na documentação técnica e no gerenciamento de issues, commits e pull requests no GitHub.
+
+A verificação dos conteúdos gerados com auxílio dessas ferramentas ocorreu por meio da revisão manual dos textos e códigos, da consulta às fontes originais, da conferência dos requisitos das tarefas e da validação das decisões técnicas pelos integrantes. Também foram realizadas validações com dados externos, regeneração da base de dados com conferência do hash SHA-256 e recálculo dos resultados numéricos apresentados no artigo.
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}
