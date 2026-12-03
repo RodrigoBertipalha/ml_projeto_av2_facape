@@ -28,7 +28,7 @@ Os hiperparâmetros foram ajustados por busca exaustiva em grade, conduzida excl
 
 | Modelo | Família | Hiperparâmetros testados | Fixos em todas as combinações | Combinações |
 |---|---|---|---|---|
-| Regressão logística | Linear | C ∈ {0,001; 0,01; 0,1; 1; 10} | regularização L2 (padrão), pesos de classe balanceados, até 1.000 iterações | 5 |
+| Regressão logística | Linear | C ∈ {0,01; 0,1; 1; 10} | regularização L2 (padrão), pesos de classe balanceados, até 1.000 iterações | 4 |
 | Random Forest | Árvores (bagging) | profundidade máxima ∈ {6, 10, sem limite}; mínimo de observações por folha ∈ {5, 20} | 200 árvores, pesos de classe balanceados | 6 |
 | Gradient Boosting | Boosting | taxa de aprendizado ∈ {0,05; 0,1}; profundidade máxima ∈ {3, 6} | 200 iterações, parada antecipada desativada, pesos de classe balanceados | 4 |
 
