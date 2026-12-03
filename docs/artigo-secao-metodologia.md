@@ -22,7 +22,7 @@ Além disso, cada modelo foi treinado em duas versões, com e sem a variável de
 
 ## Ajuste de hiperparâmetros
 
-Os hiperparâmetros foram ajustados por busca exaustiva em grade, conduzida exclusivamente dentro da validação cruzada do conjunto de treino. Cada combinação foi avaliada em todas as partições, e foi escolhida aquela com maior PR-AUC média de validação. A busca foi realizada separadamente para cada modelo e para cada versão do conjunto de atributos, totalizando 15 combinações por versão. A Tabela 1 apresenta os valores efetivamente testados; os valores escolhidos, com a PR-AUC de validação (média ± desvio) e de teste, constam na tabela de comparação dos modelos.
+Os hiperparâmetros foram ajustados por busca exaustiva em grade, conduzida exclusivamente dentro da validação cruzada do conjunto de treino. Cada combinação foi avaliada em todas as partições, e foi escolhida aquela com maior PR-AUC média de validação. A busca foi realizada separadamente para cada modelo e para cada versão do conjunto de atributos, totalizando 14 combinações por versão. A Tabela 1 apresenta os valores efetivamente testados; os valores escolhidos, com a PR-AUC de validação (média ± desvio) e de teste, constam na tabela de comparação dos modelos.
 
 **Tabela 1.** Hiperparâmetros testados em cada modelo.
 
