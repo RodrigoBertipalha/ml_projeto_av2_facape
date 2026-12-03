@@ -34,7 +34,7 @@ cv:
   scoring: average_precision  # PR-AUC
 
 evaluation:
-  bootstrap_reps: 1000
+  bootstrap_reps: 10000
   jobs: 1
   report_dir: reports
 

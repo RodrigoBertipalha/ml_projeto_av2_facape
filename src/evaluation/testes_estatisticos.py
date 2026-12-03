@@ -66,7 +66,7 @@ def avaliar(base, modelos, folds, features):
     return pd.DataFrame(linhas), pd.concat(predicoes, ignore_index=True)
 
 
-def intervalo_blocos(predicoes, repeticoes_bootstrap=1000, seed=42):
+def intervalo_blocos(predicoes, repeticoes_bootstrap=10000, seed=42):
     """Bootstrap de blocos nas previsões já obtidas, sem reajustar modelos."""
     rng = np.random.default_rng(seed)
     blocos = predicoes["bloco_espacial"].unique()
@@ -181,8 +181,10 @@ def grafico(resumo, destino):
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     linhas = np.arange(len(dados))
-    ax.hlines(linhas, dados["ic95_inferior"], dados["ic95_superior"], color="#42697a", linewidth=2)
-    ax.scatter(dados["ap_global_media"], linhas, color="#164d64", zorder=3)
+    ax.barh(linhas, dados["ap_global_media"], color="#42697a", height=0.6, zorder=2)
+    ax.hlines(linhas, dados["ic95_inferior"], dados["ic95_superior"], color="#172f3a", linewidth=2, zorder=3)
+    ax.plot(dados["ic95_inferior"], linhas, "|", color="#172f3a", markersize=10, zorder=3)
+    ax.plot(dados["ic95_superior"], linhas, "|", color="#172f3a", markersize=10, zorder=3)
     ax.set_yticks(linhas, dados["modelo"].map(NOMES))
     ax.set_xlim(left=0)
     ax.set_xlabel("Average precision global média (IC 95% por blocos)")
@@ -232,7 +234,8 @@ def main():
         tabela.to_csv(tabelas / f"t15_{nome}.csv", index=False)
     grafico(resumo, figuras / "fig09_ap_t15.png")
     print(resumo.to_string(index=False))
-    print("Comparações entre folds repetidos são exploratórias. Consulte docs/avaliacao-t15.md.")
+    print("Testes estatísticos são exploratórios: folds e anos não são independentes. "
+          "Consulte docs/avaliacao-t15.md.")
 
 
 if __name__ == "__main__":
