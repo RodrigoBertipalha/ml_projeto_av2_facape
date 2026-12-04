@@ -29,11 +29,11 @@ O desmatamento na Caatinga reforça a necessidade de estratégias de monitoramen
 
 \section{Introdução}
 
-Segundo Arcoverde et al. \cite{arcoverde2024}, a remoção acumulada da vegetação nativa da Caatinga aumentou de 29,54\% em 2000 para 43,05\% em 2023. Diante da vulnerabilidade ambiental do semiárido, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente às metas 15.3, de combate à desertificação, e 15.2, de combate ao desmatamento \cite{gtagenda2030ods15}.
+Diante da vulnerabilidade ambiental do semiárido, evidenciada pelo núcleo de desertificação de Cabrobó, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente às metas 15.3, de combate à desertificação e recuperação de terras degradadas, e 15.2, de combate ao desmatamento \cite{gtagenda2030ods15}.
 
 Ganassoli et al. \cite{ganassoli2026} identificaram dependência espacial entre municípios ao analisar o desmatamento na Caatinga piauiense. Cué La Rosa et al. \cite{cuelarosa2024} utilizaram o XGBoost para prever áreas sob alerta de desmatamento na Amazônia, destacando a importância dos dados históricos. Alves et al. \cite{alves2023} verificaram que 49,2\% do desmatamento observado ocorreu em áreas classificadas pela PrevisIA como de risco alto e muito alto. Rojas et al. \cite{rojas2021} destacaram a relevância da proximidade de áreas agrícolas e estradas, além das limitações de generalização entre regiões.
 
-Diferentemente dessas abordagens, este estudo busca responder à seguinte pergunta: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA) com desempenho em PR-AUC superior à linha de base por persistência?
+Diferentemente das abordagens apresentadas, este estudo propõe a classificação do risco anual de desmatamento na Caatinga em escala local, buscando responder à seguinte pergunta: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA) com desempenho em PR-AUC superior à linha de base por persistência?
 
 Adotou-se a classificação binária supervisionada em células de 1 km$^2$, entre 2017 e 2025, utilizando a PR-AUC como métrica principal devido ao desbalanceamento das classes \cite{saito2015}. A validação espacial e temporal busca reduzir estimativas excessivamente otimistas de desempenho \cite{roberts2017}.
 
