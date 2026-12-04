@@ -61,17 +61,16 @@ Outras limitações incluem a detecção exclusiva de corte raso pelo PRODES \ci
 
 A base não contém informações pessoais identificáveis, não envolvendo o tratamento de dados pessoais no âmbito da LGPD (Lei nº 13.709/2018).
 \subsection{Preparação e validação}
-% pipeline, split, CV repetida, ausência de vazamento.
 
-A preparação dos dados foi realizada utilizando as classes \texttt{Pipeline} e \texttt{ColumnTransformer} da biblioteca scikit-learn \cite{pedregosa2011}. Como os atributos utilizados são numéricos, o pré-processamento foi composto pela imputação de valores ausentes pela mediana, seguida da padronização dos dados. A base final não apresenta valores ausentes, mas o pipeline prevê essa etapa de imputação. O ramo categórico, que prevê imputação pela moda e codificação one-hot, permanece inativo por não haver atributos categóricos. O pré-processamento foi ajustado exclusivamente com os dados de treinamento de cada partição, evitando que informações dos conjuntos de validação e teste influenciassem essas etapas.
+A divisão temporal separou o treino (2017 a 2022; 67.668 observações) do teste (2023 a 2025; 33.834 observações), reservado à avaliação final, sem influenciar decisões de modelagem.
 
-A divisão dos dados foi realizada de forma temporal, considerando os anos de 2017 a 2022 para treinamento, com 67.668 observações, e os anos de 2023 a 2025 para teste, com 33.834 observações. Essa estratégia aproxima a avaliação das condições de utilização do modelo, em que informações anteriores são utilizadas para prever eventos futuros. O conjunto de teste foi reservado à avaliação final e não participou da seleção de hiperparâmetros, atributos, limiares ou do modelo campeão.
+O pré-processamento utilizou \texttt{Pipeline} e \texttt{ColumnTransformer} do scikit-learn \cite{pedregosa2011}, com imputação pela mediana e padronização, ajustadas apenas no treino de cada partição. O ramo categórico permaneceu inativo.
 
-Para a seleção do modelo, utilizou-se a validação cruzada com cinco partições agrupadas por blocos espaciais, repetida três vezes, totalizando 15 avaliações por combinação de hiperparâmetros. Os blocos foram redistribuídos a cada repetição, utilizando-se as mesmas partições para todos os modelos e conjuntos de atributos. O agrupamento assegura que células do mesmo bloco não sejam distribuídas entre os conjuntos de treinamento e validação, reduzindo os efeitos da autocorrelação espacial \cite{roberts2017}. Entretanto, células vizinhas pertencentes a blocos diferentes ainda podem apresentar dependência espacial.
+A validação cruzada utilizou \texttt{GroupKFold} em 143 blocos de 10 $\times$ 10 km, com cinco partições e três repetições, utilizando as mesmas divisões para todos os modelos e conjuntos de atributos. Células do mesmo bloco permaneceram juntas, embora persista a possibilidade de dependência entre blocos vizinhos \cite{roberts2017}.
 
-Devido ao desbalanceamento das classes, adotou-se a PR-AUC (precisão média, AP) como principal métrica de avaliação, por enfatizar o desempenho na classe positiva \cite{saito2015}. O valor de referência de um classificador sem informação corresponde à proporção de positivos. Como métricas complementares, foram utilizadas a ROC-AUC, a precisão, a revocação e o F1-score. Partições sem casos positivos foram excluídas do cálculo da PR-AUC média, mantendo-se suas predições para a escolha do limiar.
+Adotou-se a PR-AUC (precisão média, AP) devido ao desbalanceamento, com a prevalência como referência \cite{saito2015}. As métricas complementares foram ROC-AUC, precisão, revocação e F1-score. Partições sem positivos foram excluídas da PR-AUC média, mas suas predições foram mantidas para a definição do limiar.
 
-O desbalanceamento também foi tratado por meio da atribuição de pesos inversamente proporcionais à frequência das classes durante o treinamento. Não foram aplicadas técnicas de reamostragem das classes, preservando-se a distribuição original dos dados. No protocolo de seleção do modelo, o limiar de cada configuração foi definido pela curva precisão-revocação, utilizando a média das predições fora da amostra obtidas nas três repetições da validação cruzada e selecionando-se o ponto que maximiza o F1-score.
+Os modelos utilizaram pesos inversamente proporcionais à frequência das classes, sem reamostragem. O limiar de cada configuração maximizou o F1-score sobre a média das predições fora da amostra das três repetições.
 
 \subsection{Modelos e protocolo estatístico}
 % baseline + 3 famílias; folds idênticos; teste escolhido; efeito e IC.
