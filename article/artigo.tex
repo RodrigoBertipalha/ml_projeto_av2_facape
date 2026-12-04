@@ -105,7 +105,18 @@ Embora a Random Forest tenha apresentado desempenho ligeiramente superior no tes
 O Gradient Boosting superou os dois modelos de referência, que apresentaram PR-AUC de 0,149 para a persistência e 0,079 para a classe majoritária. Esses resultados indicam que o modelo aprendeu informações além da regra de persistência, contribuindo para a identificação de células com maior risco de desmatamento.
 
 No limiar de decisão de 0,721, definido durante a validação, o modelo campeão apresentou precisão de 0,216, revocação de 0,457 e F1-score de 0,293 no teste. Esse limiar representa um ponto de corte na escala do modelo, e não uma probabilidade calibrada de desmatamento.
+\input{../reports/tables/tabela-comparativa.tex}
+\subsection{Comparação estatística dos modelos}
 
+Nas 30 avaliações realizadas com separação por ano e bloco espacial, sem o atributo OSM, a Random Forest apresentou a maior PR-AUC média por partição (0,199), seguida pelo Gradient Boosting (0,189), pela regressão logística (0,159) e pela persistência (0,133). A PR-AUC global média da Random Forest foi de 0,172, com intervalo de confiança de 95\% entre 0,147 e 0,201, enquanto a persistência apresentou 0,135, com intervalo entre 0,112 e 0,158.
+
+Na análise exploratória, o teste de Friedman apresentou resultado nominal abaixo de 5\% ($\chi^2(3) = 69{,}72$; $p = 4{,}90 \times 10^{-15}$). No pós-teste de Nemenyi, os três modelos treinados apresentaram valores de $p$ ajustados inferiores a 0,05 quando comparados à persistência. O delta de Cliff entre Random Forest e persistência foi de +0,627. Entretanto, não foi detectada diferença estatística entre Random Forest e Gradient Boosting ($p$ ajustado = 0,805; delta de Cliff = +0,080 para a Random Forest). Devido à dependência entre partições e anos, esses resultados possuem caráter exploratório e não sustentam, isoladamente, a substituição do modelo campeão anteriormente selecionado.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{../reports/figures/fig09_ap_t15.png}
+    \caption{PR-AUC global média dos modelos e intervalos de confiança de 95\%.}
+    \label{fig:comparacao-estatistica}
+\end{figure}
 \section{Discussão}
 % o que o modelo erra, por subgrupo, interpretação, ameaças à validade.
 preencher.
