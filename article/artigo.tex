@@ -13,8 +13,22 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{siunitx}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \usepackage[margin=2.5cm]{geometry}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{float}
+
+% Espaçamento entre figuras, tabelas e texto
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\floatsep}{8pt}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 
 \title{Previsão de risco de desmatamento na Caatinga utilizando Machine Learning: um estudo em Petrolina (PE) e Juazeiro (BA)}
 \author{Rodrigo Otavio Bertipalha de Paula Martins \\ Pamela Cardoso Araujo \\ Lucas Henrique Cipriano Lima \\ Sebastião Araujo Rodrigues \\ Machine Learning --- FACAPE 2026.2}
@@ -102,7 +116,7 @@ Nas 30 avaliações espaço-temporais sem OSM, a Random Forest apresentou a maio
 O teste de Friedman indicou rejeição nominal da hipótese nula ($\chi^2(3)=69{,}72$; $p=4{,}90 \times 10^{-15}$). No pós-teste de Nemenyi, as comparações dos modelos treinados com a persistência apresentaram $p$ ajustado inferior a 0,05. O delta de Cliff da Random Forest em relação à persistência foi de +0,627. Entretanto, não foi detectada diferença entre Random Forest e Gradient Boosting ($p$ ajustado = 0,805; delta de Cliff = +0,080 para a Random Forest). A dependência entre partições e anos limita a inferência, não justificando a substituição do modelo campeão.
 \input{../reports/tables/tabela-estatistica.tex}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.60\linewidth]{../reports/figures/fig09_ap_t15.png}
     \caption{PR-AUC global média dos modelos e intervalos de confiança de 95\%.}
@@ -114,7 +128,7 @@ Na Figura~\ref{fig:importancia-atributos}, as maiores quedas de PR-AUC por permu
 
 Na regressão logística, o aumento de um desvio-padrão no desmatamento anterior, no acumulado e na distância à via principal multiplicou as chances estimadas por 1,56, 1,41 e 0,71, respectivamente. Esses resultados são coerentes com a expansão do desmatamento a partir de áreas já abertas e a associação com o acesso viário, sem estabelecer causalidade. A combinação do histórico com o contexto da paisagem ajuda a explicar o ganho sobre a persistência.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.60\linewidth]{../reports/figures/fig06_importancia.png}
     \caption{Importância dos atributos por permutação no modelo campeão.}
@@ -128,7 +142,7 @@ O falso positivo (Petrolina, 2023; pontuação 0,96) apresentou desmatamento ant
 
 O caso limítrofe (Petrolina, 2024; 0,721) ficou ligeiramente abaixo do limiar, sem desmatamento observado. Esses casos reforçam o uso do modelo para priorização do monitoramento, não como comprovação de infrações.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.60\linewidth]{../reports/figures/fig07_subgrupos.png}
     \caption{Desempenho do modelo por município e ano.}
