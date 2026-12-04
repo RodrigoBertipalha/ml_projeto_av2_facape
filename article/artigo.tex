@@ -99,8 +99,7 @@ No limiar de 0,721, o campeão apresentou precisão de 0,216, revocação de 0,4
 
 Nas 30 avaliações espaço-temporais sem OSM, a Random Forest apresentou a maior PR-AUC média por partição (0,199). A Tabela~\ref{tab:comparacao-estatistica} e a Figura~\ref{fig:comparacao-estatistica} apresentam os resultados e os intervalos de confiança.
 
-O teste de Friedman indicou rejeição nominal da hipótese nula ($\chi^2(3)=69{,}72$; $p=4{,}90 \times 10^{-15}$).No pós-teste de Nemenyi, as comparações dos modelos treinados com a persistência apresentaram $p$ ajustado inferior a 0,05. ($p$ ajustado inferior a 0,05). O delta de Cliff da Random Forest em relação à persistência foi de +0,627. Entretanto, não foi detectada diferença entre Random Forest e Gradient Boosting ($p$ ajustado = 0,805; delta de Cliff = +0,080). A dependência entre partições e anos limita a inferência, não justificando a substituição do modelo campeão.
-
+O teste de Friedman indicou rejeição nominal da hipótese nula ($\chi^2(3)=69{,}72$; $p=4{,}90 \times 10^{-15}$). No pós-teste de Nemenyi, as comparações dos modelos treinados com a persistência apresentaram $p$ ajustado inferior a 0,05. O delta de Cliff da Random Forest em relação à persistência foi de +0,627. Entretanto, não foi detectada diferença entre Random Forest e Gradient Boosting ($p$ ajustado = 0,805; delta de Cliff = +0,080 para a Random Forest). A dependência entre partições e anos limita a inferência, não justificando a substituição do modelo campeão.
 \input{../reports/tables/tabela-estatistica.tex}
 
 \begin{figure}[htbp]
