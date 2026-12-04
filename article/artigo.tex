@@ -136,19 +136,18 @@ O caso limítrofe (Petrolina, 2024; 0,721) ficou ligeiramente abaixo do limiar, 
 \end{figure}
 
 \section{Discussão}
-% o que o modelo erra, por subgrupo, interpretação, ameaças à validade.
-Os resultados obtidos indicam que o Machine Learning pode contribuir para o monitoramento ambiental, uma vez que o Gradient Boosting apresentou desempenho em PR-AUC superior aos modelos de referência. Entretanto, a comparação estatística entre os modelos possui caráter exploratório, não permitindo afirmar a superioridade definitiva de um modelo em relação aos demais, devido à dependência espacial e temporal entre as avaliações.
 
-A importância do histórico de desmatamento observada neste estudo é coerente com os resultados de Cué La Rosa et al. \cite{cuelarosa2024}, enquanto a relevância da proximidade às vias apresenta relação com os resultados de Rojas et al. \cite{rojas2021}. Contudo, as diferenças entre os recortes geográficos, as escalas espaciais e as metodologias empregadas limitam a comparação direta dos desempenhos. O presente estudo diferencia-se por avaliar a previsão anual do risco de desmatamento em escala local na Caatinga.
+O Gradient Boosting superou os baselines em PR-AUC, indicando potencial para o monitoramento ambiental, embora a comparação estatística exploratória não sustente sua superioridade definitiva sobre os demais modelos.
 
-Do ponto de vista prático, a identificação de células com maior risco de desmatamento pode auxiliar a CPRH e o INEMA na priorização de áreas para análise por imagens de satélite, favorecendo o direcionamento dos recursos de monitoramento ambiental. Essa abordagem apresenta potencial de contribuição para as metas 15.2 e 15.3 do ODS 15, relacionadas ao combate ao desmatamento e à desertificação.
+A relevância do histórico de desmatamento e da proximidade às vias é coerente com Cué La Rosa et al. \cite{cuelarosa2024} e Rojas et al. \cite{rojas2021}, respectivamente. Diferenças geográficas, espaciais e metodológicas limitam a comparação direta dos desempenhos.
 
-O modelo tem como finalidade auxiliar no monitoramento ambiental dos municípios de Petrolina e Juazeiro. Este modelo não deve ser usado para identificar infratores, realizar fiscalização em tempo real ou comprovar infrações ambientais. Além disso, os resultados obtidos não devem ser generalizados para outros biomas sem uma avaliação prévia.
+O modelo pode auxiliar a CPRH e o INEMA na priorização de áreas para análise por imagens de satélite, contribuindo potencialmente para as metas 15.2 e 15.3 do ODS 15. Não deve ser utilizado para identificar infratores, fiscalizar em tempo real ou comprovar infrações ambientais.
+
 \subsection{Limitações e trabalhos futuros}
 
-Entre as limitações do estudo, destaca-se a dependência do histórico de desmatamento, que pode dificultar a identificação de novas áreas ameaçadas. Também devem ser consideradas as divergências entre os dados do PRODES e do MapBiomas, as limitações temporais da malha viária e a dependência espacial e temporal entre as observações. Além disso, as pontuações geradas pelo modelo não correspondem a probabilidades calibradas, e o recorte de apenas dois municípios limita a generalização dos resultados.
+A dependência do histórico dificulta a identificação de novas frentes de desmatamento. Destacam-se ainda as divergências entre PRODES e MapBiomas, o desbalanceamento, a variação anual da prevalência e a dependência espaço-temporal. A malha viária fixa apresenta risco de vazamento residual, embora a ablação não tenha identificado diferença detectável no teste. O recorte de dois municípios implica possível viés de seleção e limita a validade externa. As pontuações não são probabilidades calibradas.
 
-Como trabalhos futuros, sugere-se ampliar a área de estudo, investigar as divergências entre as fontes de dados, incorporar informações históricas atualizadas sobre a malha viária e avaliar métodos de calibração das pontuações. Também seria relevante adotar estratégias de avaliação estatística que considerem a dependência espacial e temporal dos dados.
+Como trabalhos futuros, propõe-se ampliar o recorte geográfico, investigar divergências entre as fontes, incorporar malhas viárias históricas, calibrar as pontuações e avaliar métodos estatísticos adequados à dependência espaço-temporal.
 
 \section{Conclusão}
 % resposta à pergunta, decisão recomendada, limitações, trabalho futuro.
