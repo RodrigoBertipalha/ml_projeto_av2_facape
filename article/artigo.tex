@@ -122,11 +122,12 @@ Na regressão logística, o aumento de um desvio-padrão no desmatamento anterio
 \end{figure}
 \subsection{Desempenho por subgrupos e análise de erros}
 
-O desempenho do modelo foi analisado por município e ano, considerando que o recorte abrange apenas Petrolina e Juazeiro. Petrolina apresentou PR-AUC de 0,245, superior à de Juazeiro (0,189), mas também apresentou maior prevalência de desmatamento (12,9\% contra 4,4\%). Em relação à prevalência, Juazeiro apresentou melhor desempenho relativo, embora sua revocação tenha sido inferior à de Petrolina (0,36 contra 0,51). Entre os anos avaliados, o maior valor de PR-AUC foi observado em 2024 (0,289) e o menor em 2025 (0,206).
+Petrolina apresentou maior PR-AUC (0,245) que Juazeiro (0,189), mas também maior prevalência (12,9\% contra 4,4\%). Juazeiro apresentou melhor desempenho relativo à prevalência, porém menor revocação (0,36 contra 0,51), deixando proporcionalmente mais eventos sem sinalização. A maior PR-AUC anual ocorreu em 2024 (0,289) e a menor em 2025 (0,206), conforme a Figura~\ref{fig:desempenho-subgrupos}.
 
-Na análise de erros, o falso positivo identificado em Petrolina, em 2023, apresentou pontuação de 0,96, histórico de desmatamento e seis focos de queimada em um raio de 5 km, embora não tenha ocorrido novo desmatamento naquele ano. O falso negativo, identificado em Juazeiro, em 2023, apresentou pontuação de 0,03, ausência de histórico de desmatamento e de focos de queimada, além de estar a 14,6 km da via principal. A divergência entre os registros do PRODES e do MapBiomas representa uma possível explicação para esse erro.
+O falso positivo (Petrolina, 2023; pontuação 0,96) apresentou desmatamento anterior e seis focos de queimada em 5 km, mas sem novo desmatamento. O falso negativo (Juazeiro, 2023; 0,03) não possuía histórico nem focos de queimada, estava a 14,6 km da via principal e apresentava 0\% de vegetação nativa no MapBiomas, apesar do desmatamento registrado pelo PRODES, sugerindo divergência entre as fontes.
 
-O caso limítrofe, identificado em Petrolina, em 2024, apresentou pontuação de 0,721, próxima ao limiar de decisão, sem ocorrência de desmatamento naquele ano. Esses casos reforçam a necessidade de utilizar o modelo como ferramenta de priorização para análise por imagens, e não como comprovação de infrações ambientais.
+O caso limítrofe (Petrolina, 2024; 0,721) ficou ligeiramente abaixo do limiar, sem desmatamento observado. Esses casos reforçam o uso do modelo para priorização do monitoramento, não como comprovação de infrações.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.60\linewidth]{../reports/figures/fig07_subgrupos.png}
