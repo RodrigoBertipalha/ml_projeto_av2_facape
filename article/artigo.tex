@@ -170,8 +170,9 @@ O Gradient Boosting apresentou PR-AUC de 0,227 no teste temporal, superando a pe
 \section*{Disponibilidade}
 
 O código e as instruções de reprodução estão disponíveis em
-\url{https://github.com/RodrigoBertipalha/projeto-ml-ods}.
-A base processada encontra-se na release \texttt{base-v1.0}, com verificação por SHA-256. O ambiente utiliza Docker com Python 3.13, executando-se \texttt{docker build -t projeto-ml .} e \texttt{docker run --rm projeto-ml}. A reprodução em ambiente limpo foi validada pelo GitHub Actions, com tolerância de $\pm 0{,}001$ na PR-AUC de teste dos modelos.
+\url{https://github.com/RodrigoBertipalha/projeto-ml-ods}, com a versão final prevista na tag \texttt{v1.0-entrega}.
+
+A base processada encontra-se na release \texttt{base-v1.0}, com verificação por SHA-256. O ambiente utiliza a imagem Docker \texttt{python:3.13-slim}, executando-se \texttt{docker build -t projeto-ml .} e \texttt{docker run -{}-rm projeto-ml}. A reprodução em ambiente limpo foi validada pelo GitHub Actions, com tolerância de $\pm 0{,}001$ na PR-AUC de teste dos modelos.
 \section*{Declaração de uso de inteligência artificial generativa}
 
 Foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code no apoio à pesquisa bibliográfica, escrita e revisão textual, planejamento de tarefas, desenvolvimento de scripts, processamento de dados, implementação de códigos, documentação e gerenciamento do GitHub.
