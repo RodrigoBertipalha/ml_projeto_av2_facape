@@ -199,8 +199,8 @@ def main():
     bootstrap, jobs = avaliacao["bootstrap_reps"], avaliacao["jobs"]
     if type(bootstrap) is not int or bootstrap < 100:
         raise ValueError("evaluation.bootstrap_reps deve ser um inteiro de valor pelo menos 100.")
-    if type(jobs) is not int or jobs < 1:
-        raise ValueError("evaluation.jobs deve ser um inteiro positivo.")
+    if type(jobs) is not int or (jobs < 1 and jobs != -1):
+        raise ValueError("evaluation.jobs deve ser um inteiro positivo ou -1.")
 
     # Evita sobrecarregar CPU durante a validação aninhada.
     cfg["model"]["random_forest"]["n_jobs"] = 1
