@@ -111,12 +111,37 @@ No limiar de decisão de 0,721, definido durante a validação, o modelo campeã
 Nas 30 avaliações realizadas com separação por ano e bloco espacial, sem o atributo OSM, a Random Forest apresentou a maior PR-AUC média por partição (0,199), seguida pelo Gradient Boosting (0,189), pela regressão logística (0,159) e pela persistência (0,133). A PR-AUC global média da Random Forest foi de 0,172, com intervalo de confiança de 95\% entre 0,147 e 0,201, enquanto a persistência apresentou 0,135, com intervalo entre 0,112 e 0,158.
 
 Na análise exploratória, o teste de Friedman apresentou resultado nominal abaixo de 5\% ($\chi^2(3) = 69{,}72$; $p = 4{,}90 \times 10^{-15}$). No pós-teste de Nemenyi, os três modelos treinados apresentaram valores de $p$ ajustados inferiores a 0,05 quando comparados à persistência. O delta de Cliff entre Random Forest e persistência foi de +0,627. Entretanto, não foi detectada diferença estatística entre Random Forest e Gradient Boosting ($p$ ajustado = 0,805; delta de Cliff = +0,080 para a Random Forest). Devido à dependência entre partições e anos, esses resultados possuem caráter exploratório e não sustentam, isoladamente, a substituição do modelo campeão anteriormente selecionado.
+\input{../reports/tables/tabela-estatistica.tex}
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.60\linewidth]{../reports/figures/fig09_ap_t15.png}
     \caption{PR-AUC global média dos modelos e intervalos de confiança de 95\%.}
     \label{fig:comparacao-estatistica}
 \end{figure}
+\subsection{Interpretação do modelo}
+A análise de importância por permutação do Gradient Boosting demonstrou que o histórico de desmatamento da célula foi o principal fator utilizado pelo modelo. A permutação do indicador de desmatamento no ano anterior reduziu a PR-AUC em 0,078, seguida pelo desmatamento acumulado (0,062), pela vegetação nativa (0,013), pela distância à via principal (0,009) e pelos focos de queimada em um raio de 5 km (0,004). A precipitação e os focos de queimada dentro da própria célula apresentaram importância praticamente nula.
+
+Os coeficientes da regressão logística reforçaram essas relações. O aumento de um desvio-padrão no indicador de desmatamento anterior e no desmatamento acumulado multiplicou as chances estimadas por 1,56 e 1,41, respectivamente, enquanto o aumento da distância à via principal as multiplicou por 0,71. Esses resultados indicam que o modelo combina o histórico de desmatamento com características da paisagem para identificar áreas de maior risco, contribuindo para um desempenho superior ao baseline de persistência.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{../reports/figures/fig06_importancia.png}
+    \caption{Importância dos atributos por permutação no modelo campeão.}
+    \label{fig:importancia-atributos}
+\end{figure}
+\subsection{Desempenho por subgrupos e análise de erros}
+
+O desempenho do modelo foi analisado por município e ano, considerando que o recorte abrange apenas Petrolina e Juazeiro. Petrolina apresentou PR-AUC de 0,245, superior à de Juazeiro (0,189), mas também apresentou maior prevalência de desmatamento (12,9\% contra 4,4\%). Em relação à prevalência, Juazeiro apresentou melhor desempenho relativo, embora sua revocação tenha sido inferior à de Petrolina (0,36 contra 0,51). Entre os anos avaliados, o maior valor de PR-AUC foi observado em 2024 (0,289) e o menor em 2025 (0,206).
+
+Na análise de erros, o falso positivo identificado em Petrolina, em 2023, apresentou pontuação de 0,96, histórico de desmatamento e seis focos de queimada em um raio de 5 km, embora não tenha ocorrido novo desmatamento naquele ano. O falso negativo, identificado em Juazeiro, em 2023, apresentou pontuação de 0,03, ausência de histórico de desmatamento e de focos de queimada, além de estar a 14,6 km da via principal. A divergência entre os registros do PRODES e do MapBiomas representa uma possível explicação para esse erro.
+
+O caso limítrofe, identificado em Petrolina, em 2024, apresentou pontuação de 0,721, próxima ao limiar de decisão, sem ocorrência de desmatamento naquele ano. Esses casos reforçam a necessidade de utilizar o modelo como ferramenta de priorização para análise por imagens, e não como comprovação de infrações ambientais.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{../reports/figures/fig07_subgrupos.png}
+    \caption{Desempenho do modelo por município e ano.}
+    \label{fig:desempenho-subgrupos}
+\end{figure}
+
 \section{Discussão}
 % o que o modelo erra, por subgrupo, interpretação, ameaças à validade.
 preencher.
