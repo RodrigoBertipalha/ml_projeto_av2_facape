@@ -66,11 +66,30 @@ A base de dados utilizada neste estudo não contém informações pessoais. Cada
 
 \subsection{Preparação e validação}
 % pipeline, split, CV repetida, ausência de vazamento.
-preencher.
+A preparação dos dados foi realizada utilizando as classes Pipeline e ColumnTransformer da biblioteca scikit-learn (Pedregosa et al., 2011). Como os atributos utilizados são numéricos, o pré-processamento foi composto pela imputação de valores ausentes pela mediana, seguida da padronização dos dados. Essas etapas foram ajustadas exclusivamente com os dados de treinamento de cada partição, evitando que informações dos conjuntos de validação e teste influenciassem o pré-processamento.
 
+A divisão dos dados foi realizada de forma temporal, considerando os anos de 2017 a 2022 para treinamento, com 67.668 observações, e os anos de 2023 a 2025 para teste, com 33.834 observações. Essa estratégia foi adotada para aproximar a avaliação das condições reais de utilização do modelo, em que informações anteriores são utilizadas para prever eventos futuros.
+
+Para a seleção do modelo, utilizou-se a validação cruzada com cinco partições agrupadas por blocos espaciais, repetida três vezes, totalizando 15 avaliações por combinação de hiperparâmetros. O agrupamento assegura que células pertencentes ao mesmo bloco não sejam distribuídas entre os conjuntos de treinamento e validação, reduzindo os efeitos da autocorrelação espacial (Roberts et al., 2017). Entretanto, células vizinhas pertencentes a blocos diferentes ainda podem apresentar dependência espacial, constituindo uma limitação do procedimento.
+
+Devido ao desbalanceamento das classes, adotou-se a PR-AUC (precisão média, AP) como principal métrica de avaliação, por representar melhor o desempenho dos modelos na identificação da classe positiva (Saito e Rehmsmeier, 2015). Como métricas complementares, foram utilizadas a ROC-AUC, a precisão, a revocação e o F1-score.
+
+O desbalanceamento também foi tratado por meio da atribuição de pesos inversamente proporcionais à frequência das classes durante o treinamento. Não foram aplicadas técnicas de reamostragem das classes, preservando-se a distribuição original dos dados. O limiar de classificação foi definido a partir das predições fora da amostra obtidas na validação cruzada, selecionando-se o ponto que maximiza o F1-score.
 \subsection{Modelos e protocolo estatístico}
 % baseline + 3 famílias; folds idênticos; teste escolhido; efeito e IC.
-preencher.
+Inicialmente, foram estabelecidos dois modelos de referência (baselines): a persistência, que prevê a ocorrência de desmatamento com base no registro do ano anterior, e a classe majoritária, que atribui a classe mais frequente no conjunto de treinamento. Esses modelos foram utilizados como referência para avaliar os ganhos obtidos com a aplicação das técnicas de Machine Learning.
+
+Foram selecionados três modelos de classificação supervisionada: regressão logística, Random Forest e Gradient Boosting. A regressão logística foi adotada por sua simplicidade e facilidade de interpretação. A Random Forest permite identificar relações não lineares entre os atributos por meio da combinação de árvores de decisão, enquanto o Gradient Boosting utiliza árvores construídas sequencialmente, buscando corrigir os erros das etapas anteriores.
+
+O ajuste dos hiperparâmetros foi realizado por busca em grade, utilizando exclusivamente os dados de treinamento e as partições de validação. Para a regressão logística, foram avaliados quatro valores do parâmetro de regularização C (0,01; 0,1; 1 e 10). Na Random Forest, foram utilizadas 200 árvores, variando a profundidade máxima (6, 10 e sem limite) e o número mínimo de observações por folha (5 e 20). Para o Gradient Boosting, foram avaliadas duas taxas de aprendizado (0,05 e 0,1) e duas profundidades máximas (3 e 6), mantendo 200 iterações e a parada antecipada desativada.
+
+A avaliação foi organizada em dois protocolos distintos. O primeiro teve como finalidade selecionar o modelo com melhor desempenho, utilizando a validação cruzada espacial com cinco partições e três repetições. Cada modelo foi avaliado com e sem o atributo de distância à via principal, proveniente do OpenStreetMap (OSM), permitindo analisar sua contribuição e o possível efeito do vazamento temporal. A configuração com maior PR-AUC média na validação foi selecionada, mantendo o período de 2023 a 2025 exclusivamente para a avaliação final.
+
+O segundo protocolo teve como objetivo comparar estatisticamente o desempenho dos três modelos com o baseline de persistência. Para essa etapa, foi excluído o atributo de distância à via principal e foram utilizados os anos de 2021 e 2022 para validação, considerando apenas anos anteriores e blocos espaciais distintos para treinamento. Com cinco partições espaciais e três repetições para cada ano, foram realizadas 30 avaliações pareadas. Em cada avaliação, os hiperparâmetros foram selecionados por uma validação interna com três partições espaciais e separação temporal.
+
+Para a comparação estatística, utilizou-se o teste de Friedman, cuja hipótese nula considera que os modelos apresentam o mesmo desempenho em termos de postos médios. Adotou-se o nível de significância nominal de 5% e o pós-teste de Nemenyi para realizar comparações múltiplas entre os modelos, conforme a abordagem apresentada por Demšar (2006). Também foi utilizado o delta de Cliff (Cliff, 1993) para avaliar a magnitude das diferenças entre as distribuições de desempenho.
+
+Os intervalos de confiança de 95% foram estimados por bootstrap espacial, com 10.000 reamostragens dos blocos. Esses intervalos foram calculados sobre a PR-AUC global média, obtida pela combinação das predições de cada repetição. Devido à dependência espacial e temporal entre as avaliações, os resultados dos testes estatísticos foram interpretados de maneira exploratória, não constituindo, isoladamente, evidência confirmatória de superioridade entre os modelos.
 
 \section{Resultados}
 % \input{../reports/tables/tabela-comparativa.tex}
