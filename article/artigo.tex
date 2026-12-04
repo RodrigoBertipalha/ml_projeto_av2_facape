@@ -109,9 +109,11 @@ O teste de Friedman indicou rejeição nominal da hipótese nula ($\chi^2(3)=69{
     \label{fig:comparacao-estatistica}
 \end{figure}
 \subsection{Interpretação do modelo}
-A análise de importância por permutação do Gradient Boosting demonstrou que o histórico de desmatamento da célula foi o principal fator utilizado pelo modelo. A permutação do indicador de desmatamento no ano anterior reduziu a PR-AUC em 0,078, seguida pelo desmatamento acumulado (0,062), pela vegetação nativa (0,013), pela distância à via principal (0,009) e pelos focos de queimada em um raio de 5 km (0,004). A precipitação e os focos de queimada dentro da própria célula apresentaram importância praticamente nula.
 
-Os coeficientes da regressão logística reforçaram essas relações. O aumento de um desvio-padrão no indicador de desmatamento anterior e no desmatamento acumulado multiplicou as chances estimadas por 1,56 e 1,41, respectivamente, enquanto o aumento da distância à via principal as multiplicou por 0,71. Esses resultados indicam que o modelo combina o histórico de desmatamento com características da paisagem para identificar áreas de maior risco, contribuindo para um desempenho superior ao baseline de persistência.
+Na Figura~\ref{fig:importancia-atributos}, as maiores quedas de PR-AUC por permutação foram as do desmatamento anterior (0,078) e acumulado (0,062). Vegetação nativa, distância à via principal e focos em um raio de 5 km tiveram menor importância; precipitação e focos na célula, importância praticamente nula.
+
+Na regressão logística, o aumento de um desvio-padrão no desmatamento anterior, no acumulado e na distância à via principal multiplicou as chances estimadas por 1,56, 1,41 e 0,71, respectivamente. Esses resultados são coerentes com a expansão do desmatamento a partir de áreas já abertas e a associação com o acesso viário, sem estabelecer causalidade. A combinação do histórico com o contexto da paisagem ajuda a explicar o ganho sobre a persistência.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.60\linewidth]{../reports/figures/fig06_importancia.png}
