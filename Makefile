@@ -1,4 +1,5 @@
 PYTHON ?= python
+TRAIN_ARGS ?=
 export SEED ?= 42
 
 .PHONY: data train all
@@ -8,9 +9,8 @@ data:
 	$(PYTHON) src/data/grade.py
 	$(PYTHON) src/features/construir_base.py
 
-# O pipeline de treino será implementado em outra tarefa.
+# Treina e avalia os modelos com a base processada.
 train:
-	@echo 'Treinamento ainda não implementado (veja T12 e T13).' >&2
-	@exit 1
+	$(PYTHON) -m src.train $(TRAIN_ARGS)
 
 all: data train

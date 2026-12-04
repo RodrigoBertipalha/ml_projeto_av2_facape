@@ -104,9 +104,23 @@ python src/data/download.py
 python src/data/dicionario.py
 ```
 
-`make train` e `make all` retornam erro até o treinamento ser implementado. A
-redistribuição dos dados processados como release aguarda confirmação das licenças,
-conforme a seção de dados; não há download automático dessa base nesta etapa.
+`make train` treina e avalia os modelos usando a base processada configurada em
+`configs/base.yaml`. No contêiner, monte também `experiments/` e `reports/` para
+preservar os registros e as tabelas. Na raiz do projeto, em Bash:
+
+```bash
+mkdir -p data/processed experiments reports
+docker run --rm -v "$PWD/data/processed:/app/data/processed:ro" \
+  -v "$PWD/experiments:/app/experiments" -v "$PWD/reports:/app/reports" \
+  projeto-ml-ods make train
+```
+
+O treinamento completo pode demorar; ele acrescenta registros a
+`experiments/runs.csv` e atualiza tabelas em `reports/tables/`. A comparação
+inclui os baselines se eles já estiverem registrados no arquivo de experimentos.
+`make all` executa primeiro a preparação dos dados brutos e depois o treinamento.
+A base processada publicada pode ser obtida como descrito em
+[execução dos baselines](docs/docker-t13.md).
 
 ## Resultados
 

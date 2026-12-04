@@ -1,4 +1,4 @@
-name: Reprodução dos baselines
+name: Reprodução dos modelos
 
 on:
   push:
@@ -35,12 +35,42 @@ jobs:
                   raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± 0.0001')
               print(f'{modelo}: {obtido:.4f} (esperado {esperado:.4f})')
           PY
+      - name: Treinar e avaliar os modelos
+        run: |
+          mkdir -p experiments reports
+          docker run --rm -v "$PWD/data/processed:/app/data/processed:ro" -v "$PWD/experiments:/app/experiments" -v "$PWD/reports:/app/reports" projeto-ml-ods make train
+      - name: Conferir PR-AUC dos modelos
+        run: |
+          python3 - <<'PY'
+          import csv
+          import math
+
+          esperados = {'logistic': 0.180, 'random_forest': 0.231, 'gradient_boosting': 0.227}
+          tolerancia = 0.001
+          with open('reports/tables/comparacao_modelos.csv', encoding='utf-8', newline='') as arquivo:
+              linhas = {}
+              for linha in csv.DictReader(arquivo):
+                  modelo = linha['modelo']
+                  if linha['atributos'] == 'completo' and modelo in esperados:
+                      if modelo in linhas:
+                          raise SystemExit(f'{modelo}: resultado duplicado')
+                      linhas[modelo] = float(linha['PR-AUC teste'].replace(',', '.'))
+          for modelo, esperado in esperados.items():
+              if modelo not in linhas:
+                  raise SystemExit(f'{modelo}: resultado ausente')
+              obtido = linhas[modelo]
+              if not math.isfinite(obtido) or abs(obtido - esperado) > tolerancia:
+                  raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± {tolerancia}')
+              print(f'{modelo}: {obtido:.3f} (esperado {esperado:.3f})')
+          PY
       - name: Guardar evidências
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reproducao-baselines
+          name: reproducao-modelos
           path: |
             reports/runs.csv
             reports/environment.json
+            reports/tables/
+            experiments/runs.csv
           if-no-files-found: warn

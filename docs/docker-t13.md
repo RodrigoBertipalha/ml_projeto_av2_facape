@@ -22,11 +22,12 @@ dependências e pode levar vários minutos; o tempo varia conforme a conexão e 
 máquina. A execução dos baselines após a construção levou 0,232 segundo no teste
 local com Podman; o tempo total inclui também a preparação da imagem e da base.
 
-O workflow [Reprodução dos baselines](../.github/workflows/reproducao.yml) baixa
-e verifica a base, constrói a imagem, executa o contêiner e compara as métricas.
-Ele guarda `runs.csv` e `environment.json` como artefatos da execução. Isso
-verifica os baselines sobre a base publicada; não reconstrói os dados brutos nem
-repete o treinamento dos modelos.
+O workflow [Reprodução dos modelos](../.github/workflows/reproducao.yml) baixa
+e verifica a base, constrói a imagem, executa os baselines e treina os três
+modelos. Ele compara as PR-AUCs de teste dos modelos com os valores registrados
+na tabela de resultados, usando tolerância absoluta de 0,001 sobre os valores
+arredondados a três casas. Os registros e as tabelas são guardados como
+artefatos. O workflow usa a base publicada e não reconstrói os dados brutos.
 
 A execução usa a base processada indicada em `configs/base.yaml`. Prepare
 `data/processed/base_celula_ano.parquet` antes de iniciar: a imagem não baixa os
