@@ -24,8 +24,7 @@
 \maketitle
 
 \begin{abstract}
-% 120-180 palavras: problema, dados, método, resultado com número, decisão.
-preencher.
+O desmatamento na Caatinga reforça a necessidade de estratégias de monitoramento ambiental, em consonância com as metas 15.2 e 15.3 do Objetivo de Desenvolvimento Sustentável (ODS) 15. Este estudo avaliou modelos de Machine Learning para prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA). A base reuniu 101.502 observações, distribuídas em 11.278 células de 1 km$^2$ entre 2017 e 2025, com 6,4\% de registros positivos. Foram avaliados modelos de regressão logística, Random Forest e Gradient Boosting, utilizando validação cruzada espacial e teste temporal. O Gradient Boosting, selecionado pela validação, alcançou PR-AUC de 0,227 no teste, superando a persistência (0,149) e a classe majoritária (0,079). A comparação estatística teve caráter exploratório, e a análise de importância destacou o histórico de desmatamento como principal fator preditivo. Os resultados indicam que o modelo pode auxiliar a CPRH e o INEMA na priorização de células para análise por imagens de satélite em até sete dias, sem constituir evidência de infração ambiental.
 \end{abstract}
 
 \section{Introdução}
@@ -144,13 +143,22 @@ O caso limítrofe, identificado em Petrolina, em 2024, apresentou pontuação de
 
 \section{Discussão}
 % o que o modelo erra, por subgrupo, interpretação, ameaças à validade.
-preencher.
+Os resultados obtidos indicam que o Machine Learning pode contribuir para o monitoramento ambiental, uma vez que o Gradient Boosting apresentou desempenho em PR-AUC superior aos modelos de referência. Entretanto, a comparação estatística entre os modelos possui caráter exploratório, não permitindo afirmar a superioridade definitiva de um modelo em relação aos demais, devido à dependência espacial e temporal entre as avaliações.
+
+A importância do histórico de desmatamento observada neste estudo é coerente com os resultados de Cué La Rosa et al. \cite{cuelarosa2024}, enquanto a relevância da proximidade às vias apresenta relação com os resultados de Rojas et al. \cite{rojas2021}. Contudo, as diferenças entre os recortes geográficos, as escalas espaciais e as metodologias empregadas limitam a comparação direta dos desempenhos. O presente estudo diferencia-se por avaliar a previsão anual do risco de desmatamento em escala local na Caatinga.
+
+Do ponto de vista prático, a identificação de células com maior risco de desmatamento pode auxiliar a CPRH e o INEMA na priorização de áreas para análise por imagens de satélite, favorecendo o direcionamento dos recursos de monitoramento ambiental. Essa abordagem apresenta potencial de contribuição para as metas 15.2 e 15.3 do ODS 15, relacionadas ao combate ao desmatamento e à desertificação.
 
 O modelo tem como finalidade auxiliar no monitoramento ambiental dos municípios de Petrolina e Juazeiro. Este modelo não deve ser usado para identificar infratores, realizar fiscalização em tempo real ou comprovar infrações ambientais. Além disso, os resultados obtidos não devem ser generalizados para outros biomas sem uma avaliação prévia.
+\subsection{Limitações e trabalhos futuros}
+
+Entre as limitações do estudo, destaca-se a dependência do histórico de desmatamento, que pode dificultar a identificação de novas áreas ameaçadas. Também devem ser consideradas as divergências entre os dados do PRODES e do MapBiomas, as limitações temporais da malha viária e a dependência espacial e temporal entre as observações. Além disso, as pontuações geradas pelo modelo não correspondem a probabilidades calibradas, e o recorte de apenas dois municípios limita a generalização dos resultados.
+
+Como trabalhos futuros, sugere-se ampliar a área de estudo, investigar as divergências entre as fontes de dados, incorporar informações históricas atualizadas sobre a malha viária e avaliar métodos de calibração das pontuações. Também seria relevante adotar estratégias de avaliação estatística que considerem a dependência espacial e temporal dos dados.
 
 \section{Conclusão}
 % resposta à pergunta, decisão recomendada, limitações, trabalho futuro.
-preencher.
+O Gradient Boosting apresentou PR-AUC de 0,227 no teste temporal, superando a linha de base por persistência (0,149) e demonstrando a capacidade de identificar padrões de risco de desmatamento além do histórico do ano anterior. Considerando as limitações dos dados e do modelo, recomenda-se sua utilização como ferramenta de apoio à priorização de áreas para monitoramento ambiental em Petrolina e Juazeiro, sendo necessária a ampliação e a validação do estudo em outras regiões da Caatinga.
 
 \section*{Disponibilidade}
 Código, dados (link/hash) e instruções: preencher (URL do repositório, tag
