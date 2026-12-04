@@ -6,6 +6,7 @@ data (timestamp_utc), commit (git_commit), modelo (model), parâmetros (params),
 from __future__ import annotations
 
 import csv
+import os
 import subprocess
 from pathlib import Path
 
@@ -20,18 +21,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def git_commit() -> str:
     """Hash curto do commit; '-dirty' se há alterações em arquivos rastreados
-    (ignora o próprio runs.csv e reports/, que mudam a cada execução)."""
+    (ignora o próprio runs.csv e reports/, que mudam a cada execução).
+    Fora de um repositório Git (ex.: contêiner), usa a variável GIT_COMMIT."""
+    env_commit = os.environ.get("GIT_COMMIT", "").strip()
+    if env_commit == "desconhecido":
+        env_commit = ""
     try:
         h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                            text=True, cwd=ROOT, timeout=5)
         if h.returncode != 0:
-            return ""
+            return env_commit[:7] if env_commit else ""
         s = subprocess.run(["git", "status", "--porcelain", "-uno", "--", ".",
                             ":(exclude)experiments/runs.csv", ":(exclude)reports"],
                            capture_output=True, text=True, cwd=ROOT, timeout=5)
         return h.stdout.strip() + ("-dirty" if s.stdout.strip() else "")
     except Exception:
-        return ""
+        return env_commit[:7] if env_commit else ""
 
 
 def append_runs(rows: list[dict], csv_path: Path) -> None:

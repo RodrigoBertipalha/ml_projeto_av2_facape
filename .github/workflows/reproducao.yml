@@ -13,16 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Baixar e conferir a base publicada
+      - name: Construir imagem e executar baselines
         run: |
-          mkdir -p data/processed reports
-          curl --fail --location --retry 3 -o data/processed/base_celula_ano.parquet https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/download/base-v1.0/base_celula_ano.parquet
-          echo '53204c087c38f4c468f3d05e22d0eebf66f94e2b7599525bcef487a6b566763a  data/processed/base_celula_ano.parquet' | sha256sum --check
-      - name: Construir e executar a imagem
-        run: |
-          docker build --build-arg "GIT_COMMIT=$GITHUB_SHA" -t projeto-ml-ods .
-          docker run --rm -v "$PWD/data/processed:/app/data/processed:ro" -v "$PWD/reports:/app/reports" projeto-ml-ods
-      - name: Conferir PR-AUC
+          mkdir -p reports
+          docker build --build-arg "GIT_COMMIT=$GITHUB_SHA" -t projeto-ml .
+          docker run --rm -v "$PWD/reports:/app/reports" projeto-ml \
+            sh -c "make baixar-base && python -m src.executar_baseline"
+      - name: Conferir PR-AUC dos baselines
         run: |
           python3 - <<'PY'
           import csv
@@ -35,15 +32,35 @@ jobs:
                   raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± 0.0001')
               print(f'{modelo}: {obtido:.4f} (esperado {esperado:.4f})')
           PY
-      - name: Treinar e avaliar os modelos
+      - name: Guardar evidências dos baselines
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproducao-baselines
+          path: |
+            reports/runs.csv
+            reports/environment.json
+          if-no-files-found: warn
+
+  pipeline-completo:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagem e executar pipeline completo
         run: |
           mkdir -p experiments reports
-          docker run --rm -v "$PWD/data/processed:/app/data/processed:ro" -v "$PWD/experiments:/app/experiments" -v "$PWD/reports:/app/reports" projeto-ml-ods make train
-      - name: Conferir PR-AUC dos modelos
+          docker build --build-arg "GIT_COMMIT=$GITHUB_SHA" -t projeto-ml .
+          docker run --rm \
+            -v "$PWD/experiments:/app/experiments" \
+            -v "$PWD/reports:/app/reports" \
+            projeto-ml
+      - name: Conferir PR-AUC e artefatos
         run: |
           python3 - <<'PY'
           import csv
           import math
+          from pathlib import Path
 
           esperados = {'logistic': 0.180, 'random_forest': 0.231, 'gradient_boosting': 0.227}
           tolerancia = 0.001
@@ -62,15 +79,27 @@ jobs:
               if not math.isfinite(obtido) or abs(obtido - esperado) > tolerancia:
                   raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± {tolerancia}')
               print(f'{modelo}: {obtido:.3f} (esperado {esperado:.3f})')
+
+          for artefato in [
+              'reports/environment.json',
+              'reports/tables/t15_resumo_modelos.csv',
+              'reports/figures/fig09_ap_t15.png',
+              'reports/figures/fig06_importancia.png',
+              'reports/figures/fig07_subgrupos.png',
+              'reports/figures/fig08_mapa_erros.png',
+          ]:
+              if not Path(artefato).is_file():
+                  raise SystemExit(f'Artefato ausente: {artefato}')
+          print('Todos os artefatos de T14, T15, T16 e environment.json foram gerados.')
           PY
-      - name: Guardar evidências
+      - name: Guardar evidências completas
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reproducao-modelos
+          name: reproducao-completa
           path: |
-            reports/runs.csv
             reports/environment.json
             reports/tables/
+            reports/figures/
             experiments/runs.csv
           if-no-files-found: warn

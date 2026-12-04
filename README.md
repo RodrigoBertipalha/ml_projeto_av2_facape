@@ -74,53 +74,47 @@ slides/               Apresentação
 
 Os resultados e registros de experimentos estão em `reports/` e `experiments/`.
 
-## Reprodução
+## Como reproduzir
 
-MapBiomas e CHIRPS são exportados manualmente no Google Earth Engine
-([MapBiomas](src/data/gee_mapbiomas.js) e [CHIRPS](src/data/gee_chirps.js))
-e copiados para `data/raw/mapbiomas/` e `data/raw/chirps/`. Os demais dados são
-baixados e conferidos pelo script `src/data/download.py`, que cria apenas arquivos
-ausentes e verifica seus hashes. Consulte [fontes de dados](docs/fontes-de-dados.md).
-
-### Ambiente em contêiner
-
-O Docker prepara o ambiente Python 3.13 com dependências fixadas. A execução padrão
-avalia os baselines com a base processada e registra os resultados e o ambiente;
-consulte [execução dos baselines](docs/docker-t13.md) para os comandos e os
-volumes necessários. A semente usada é definida em `configs/base.yaml`. A imagem
-não inclui dados. Depois de obter os dados brutos, monte a pasta `data` para gerar a
-grade e a base processada e preservá-las no computador:
+Com Docker (ou Podman) instalado, execute na raiz do repositório:
 
 ```bash
-docker run --rm -v "$(pwd)/data:/app/data" projeto-ml-ods make data
+docker build -t projeto-ml .
+docker run --rm projeto-ml
 ```
 
-`make data` executa `src/data/grade.py` e `src/features/construir_base.py`; a
-malha municipal é baixada via `geobr`. Para obter as fontes e gerar o dicionário
-fora do contêiner, consulte os comandos abaixo:
+O comando padrão executa `make reproduzir` (`make all`), que baixa a base processada da [release base-v1.0](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0) se ela não existir em `data/processed/`, verifica o SHA-256 e executa em sequência os baselines (`src.baselines`), o treino e avaliação dos modelos (`src.train`), os testes estatísticos (`src.evaluation.testes_estatisticos`), a interpretação do campeão (`src.evaluation.interpretacao`) e o registro de ambiente (`reports/environment.json`).
+
+Para salvar os resultados gerados (`experiments/` e `reports/`) no computador e registrar o commit na imagem:
 
 ```bash
-python src/data/download.py
-python src/data/dicionario.py
+mkdir -p experiments reports
+docker build --build-arg "GIT_COMMIT=$(git rev-parse HEAD)" -t projeto-ml .
+docker run --rm \
+  -v "$PWD/experiments:/app/experiments" \
+  -v "$PWD/reports:/app/reports" \
+  projeto-ml
 ```
 
-`make train` treina e avalia os modelos usando a base processada configurada em
-`configs/base.yaml`. No contêiner, monte também `experiments/` e `reports/` para
-preservar os registros e as tabelas. Na raiz do projeto, em Bash:
+*(Em sistemas Linux com SELinux ativo, como Fedora com Podman, adicione `:Z` ao final dos volumes, ex.: `-v "$PWD/reports:/app/reports:Z"`.)*
 
-```bash
-mkdir -p data/processed experiments reports
-docker run --rm -v "$PWD/data/processed:/app/data/processed:ro" \
-  -v "$PWD/experiments:/app/experiments" -v "$PWD/reports:/app/reports" \
-  projeto-ml-ods make train
-```
+**Tempo estimado:** em uma máquina x86_64 com 8 núcleos / 16 threads, 16 GB de RAM e SSD NVMe, o build do zero levou ~1 min (depende da conexão) e o pipeline completo levou **~25 min** (~5 min para download, baselines e treino T14; ~19 min para os testes estatísticos T15 — ~3 min nos 30 folds em paralelo com `evaluation.jobs: -1` e ~16 min nos 10.000 bootstraps por bloco; < 1 min para a interpretação T16). Em runners padrão do GitHub Actions (2–4 vCPUs), o pipeline completo pode levar ~30–40 min.
 
-O treinamento completo pode demorar; ele acrescenta registros a
-`experiments/runs.csv` e atualiza tabelas em `reports/tables/`. A comparação
-inclui os baselines se eles já estiverem registrados no arquivo de experimentos.
-`make all` executa primeiro a preparação dos dados brutos e depois o treinamento.
-A base processada publicada pode ser obtida como descrito em
-[execução dos baselines](docs/docker-t13.md).
+### Etapas individuais e reconstrução a partir dos dados brutos
+
+- **Apenas baselines (rápido, < 1 s após o build):** consulte [execução em contêiner](docs/docker-t13.md).
+- **Apenas treino e avaliação (T14):**
+  ```bash
+  mkdir -p experiments reports
+  docker run --rm \
+    -v "$PWD/experiments:/app/experiments" \
+    -v "$PWD/reports:/app/reports" \
+    projeto-ml sh -c "make baixar-base train"
+  ```
+- **Reconstrução dos dados brutos (`make data`, opcional):** MapBiomas e CHIRPS são exportados manualmente no Google Earth Engine ([MapBiomas](src/data/gee_mapbiomas.js) e [CHIRPS](src/data/gee_chirps.js)) e copiados para `data/raw/mapbiomas/` e `data/raw/chirps/`. Os demais dados são baixados e conferidos por `python src/data/download.py` (e o dicionário por `python src/data/dicionario.py`); consulte [fontes de dados](docs/fontes-de-dados.md). Com os dados brutos presentes, monte `data/` para gerar a grade e a base processada:
+  ```bash
+  docker run --rm -v "$PWD/data:/app/data" projeto-ml make data
+  ```
 
 ## Resultados
 

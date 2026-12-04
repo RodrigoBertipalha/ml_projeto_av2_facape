@@ -35,7 +35,7 @@ cv:
 
 evaluation:
   bootstrap_reps: 10000
-  jobs: 1
+  jobs: -1
   report_dir: reports
 
 preprocessing:

@@ -12,8 +12,6 @@ Uso:  python -m src.baselines [--config configs/base.yaml] [--fake]
 from __future__ import annotations
 
 import argparse
-import csv
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,13 +24,9 @@ if __package__ in (None, ""):   # rodado direto (python src/baselines.py / Play 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.pipeline import DEFAULT_CONFIG, _resolve_path, load_config, temporal_split
+from src.runlog import RUNS_COLUMNS, append_runs, git_commit
 
 LAG_COL = "_alvo_t_menos_1"
-RUNS_COLUMNS = [
-    "run_id", "timestamp_utc", "task", "model", "split", "n_train", "n_test",
-    "pos_rate_train", "pos_rate_test", "n_missing_lag", "pr_auc", "precision",
-    "recall", "f1", "git_commit", "config", "seed", "notes",
-]
 
 
 # ---------------------------------------------------------------- dados
@@ -131,30 +125,6 @@ def metrics(y_true: np.ndarray, pred: np.ndarray) -> dict:
 
 
 # ---------------------------------------------------------------- registro
-def _git_commit() -> str:
-    try:
-        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
-                             text=True, cwd=DEFAULT_CONFIG.parents[1], timeout=5)
-        return out.stdout.strip() if out.returncode == 0 else ""
-    except Exception:
-        return ""
-
-
-def append_runs(rows: list[dict], csv_path: Path) -> None:
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
-    new = not csv_path.exists() or csv_path.stat().st_size == 0
-    if not new:
-        with open(csv_path, newline="", encoding="utf-8") as f:
-            header = next(csv.reader(f), [])
-        if header != RUNS_COLUMNS:
-            raise ValueError(f"{csv_path} tem colunas diferentes do esperado: {header}")
-    with open(csv_path, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=RUNS_COLUMNS, lineterminator="\n")
-        if new:
-            w.writeheader()
-        w.writerows(rows)
-
-
 def run(config_path: str | Path = DEFAULT_CONFIG, fake: bool = False,
         runs_csv: str | Path | None = None) -> list[dict]:
     cfg = load_config(config_path)
@@ -174,7 +144,7 @@ def run(config_path: str | Path = DEFAULT_CONFIG, fake: bool = False,
         "n_train": len(train), "n_test": len(test),
         "pos_rate_train": round(float(train[d["target"]].mean()), 4),
         "pos_rate_test": round(float(y.mean()), 4),
-        "git_commit": _git_commit(), "config": Path(config_path).name, "seed": cfg["seed"],
+        "git_commit": git_commit(), "config": Path(config_path).name, "seed": cfg["seed"],
     }
     rows = []
     for name, pred, miss, note in [
