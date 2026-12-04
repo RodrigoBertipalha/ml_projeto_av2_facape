@@ -157,21 +157,12 @@ O Gradient Boosting apresentou PR-AUC de 0,227 no teste temporal, superando a pe
 
 O código e as instruções de reprodução estão disponíveis em
 \url{https://github.com/RodrigoBertipalha/projeto-ml-ods}.
-A base processada está disponível na release \texttt{base-v1.0},
-com verificação de integridade por SHA-256. O ambiente utiliza
-Docker com Python 3.13. Para reproduzir os resultados, execute
-\texttt{docker build -t projeto-ml .} e
-\texttt{docker run --rm projeto-ml}.
-A reprodução foi validada em ambiente limpo por meio do GitHub
-Actions, com tolerância de $\pm 0{,}001$ para as métricas de PR-AUC
-dos modelos no teste temporal.
+A base processada encontra-se na release \texttt{base-v1.0}, com verificação por SHA-256. O ambiente utiliza Docker com Python 3.13, executando-se \texttt{docker build -t projeto-ml .} e \texttt{docker run --rm projeto-ml}. A reprodução em ambiente limpo foi validada pelo GitHub Actions, com tolerância de $\pm 0{,}001$ na PR-AUC de teste dos modelos.
 \section*{Declaração de uso de inteligência artificial generativa}
 
-Durante o desenvolvimento deste trabalho, foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code para auxiliar nas diferentes etapas do projeto. Na pesquisa acadêmica, essas ferramentas contribuíram para a busca de referências, a compreensão dos artigos científicos, a organização das informações e o apoio à escrita e revisão dos textos.
+Foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code no apoio à pesquisa bibliográfica, escrita e revisão textual, planejamento de tarefas, desenvolvimento de scripts, processamento de dados, implementação de códigos, documentação e gerenciamento do GitHub.
 
-Na parte técnica, foram utilizadas no planejamento e na distribuição das tarefas, na consulta aos requisitos do professor, na geração de scripts para construção e processamento da base de dados, na implementação e correção de códigos, na documentação técnica e no gerenciamento de issues, commits e pull requests no GitHub.
-
-A verificação dos conteúdos gerados com auxílio dessas ferramentas ocorreu por meio da revisão manual dos textos e códigos, da consulta às fontes originais, da conferência dos requisitos das tarefas e da validação das decisões técnicas pelos integrantes. Também foram realizadas validações com dados externos, regeneração da base de dados com conferência do hash SHA-256 e recálculo dos resultados numéricos apresentados no artigo.
+Os conteúdos foram verificados pelos integrantes mediante revisão de textos e códigos, consulta às fontes originais, conferência dos requisitos, validação das decisões técnicas, validações com dados externos, regeneração da base com conferência do SHA-256 e recálculo dos resultados.
 \bibliographystyle{plain}
 \bibliography{referencias}
 
