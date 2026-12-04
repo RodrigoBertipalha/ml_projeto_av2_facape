@@ -44,6 +44,9 @@ Para responder a essa questão, propõe-se uma abordagem de classificação bin�
 A principal contribuição deste estudo é avaliar a capacidade dos modelos preditivos de auxiliar no monitoramento ambiental da região estudada. Caso o modelo indique um risco de desmatamento igual ou superior ao limiar $c$, estabelecido na validação, sugere-se que as equipes de monitoramento ambiental da Agência Estadual de Meio Ambiente (CPRH), em Pernambuco, e do Instituto do Meio Ambiente e Recursos Hídricos (INEMA), na Bahia, deem prioridade à análise da célula por meio de imagens de satélite em até sete dias.
 
 \section{Métodos}
+
+A metodologia deste estudo compreende a construção da base de dados, a preparação e validação dos atributos, o treinamento dos modelos de Machine Learning e a avaliação estatística de seus desempenhos.
+
 \subsection{Dados}
 % fonte, licença, recorte, volume, alvo, limpeza, LGPD.
 
@@ -94,8 +97,9 @@ Para a comparação estatística, utilizou-se o teste de Friedman, cuja hipótes
 Nesse segundo protocolo, foram calculadas a PR-AUC média das 30 avaliações e a PR-AUC global média. Esta última foi obtida reunindo as predições de todas as partições e dos dois anos de validação em cada repetição e calculando a média das três PR-AUC globais. Os intervalos de confiança de 95\% referem-se à PR-AUC global média e foram estimados por bootstrap espacial, com 10.000 reamostragens dos blocos sobre as predições já obtidas, sem reajustar os modelos. Devido à dependência espacial e temporal entre as avaliações, os resultados dos testes estatísticos foram interpretados de maneira exploratória, não constituindo, isoladamente, evidência confirmatória de superioridade entre os modelos.
 
 \section{Resultados}
-% \input{../reports/tables/tabela-comparativa.tex}
-% \includegraphics[width=\linewidth]{../reports/figures/figura-comparacao.png}
+
+Nesta seção, são apresentados os resultados de desempenho dos modelos, a comparação estatística, a interpretação dos atributos mais relevantes e a análise de desempenho por subgrupos e dos erros de classificação.
+
 \subsection{Desempenho dos modelos}
 Entre as configurações avaliadas, o Gradient Boosting com o conjunto completo de atributos apresentou a maior PR-AUC média na validação cruzada (0,205), sendo selecionado como modelo campeão. No teste temporal de 2023 a 2025, o modelo alcançou PR-AUC de 0,227, enquanto a Random Forest obteve 0,231 e a regressão logística, 0,180.
 
