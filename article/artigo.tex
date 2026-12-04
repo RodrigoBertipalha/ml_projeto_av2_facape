@@ -88,14 +88,12 @@ Aplicaram-se Friedman (hipótese nula de igualdade dos postos médios), Nemenyi 
 
 Nesta seção, são apresentados os resultados de desempenho dos modelos, a comparação estatística, a interpretação dos atributos mais relevantes e a análise de desempenho por subgrupos e dos erros de classificação.
 
-\subsection{Desempenho dos modelos}
-Entre as configurações avaliadas, o Gradient Boosting com o conjunto completo de atributos apresentou a maior PR-AUC média na validação cruzada (0,205), sendo selecionado como modelo campeão. No teste temporal de 2023 a 2025, o modelo alcançou PR-AUC de 0,227, enquanto a Random Forest obteve 0,231 e a regressão logística, 0,180.
+\subsection{Desempenho dos modelos em PR-AUC}
 
-Embora a Random Forest tenha apresentado desempenho ligeiramente superior no teste, a escolha do modelo campeão foi realizada exclusivamente com base nos resultados da validação cruzada.
+O Gradient Boosting com OSM foi selecionado pela maior PR-AUC média na validação (0,205), alcançando 0,227 no teste temporal. Embora a Random Forest tenha obtido 0,231, a seleção foi realizada exclusivamente pela validação. O campeão superou a persistência (0,149) e a classe majoritária (0,079), indicando aprendizado além da regra de persistência.
 
-O Gradient Boosting superou os dois modelos de referência, que apresentaram PR-AUC de 0,149 para a persistência e 0,079 para a classe majoritária. Esses resultados indicam que o modelo aprendeu informações além da regra de persistência, contribuindo para a identificação de células com maior risco de desmatamento.
+No limiar de 0,721, o campeão apresentou precisão de 0,216, revocação de 0,457 e F1-score de 0,293. O limiar corresponde a uma pontuação de risco não calibrada. A Tabela~\ref{tab:comparacao-modelos} apresenta os desempenhos das configurações avaliadas.
 
-No limiar de decisão de 0,721, definido durante a validação, o modelo campeão apresentou precisão de 0,216, revocação de 0,457 e F1-score de 0,293 no teste. Esse limiar representa um ponto de corte na escala do modelo, e não uma probabilidade calibrada de desmatamento.
 \input{../reports/tables/tabela-comparativa.tex}
 \subsection{Comparação estatística dos modelos}
 
