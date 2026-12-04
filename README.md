@@ -51,7 +51,7 @@ A licença MIT do repositório vale para o código, não para os dados. Cada bas
 
 A base derivada (`data/processed/`) herda as cláusulas de compartilhamento pela mesma licença do PRODES (CC BY-SA 4.0) e do OSM (ODbL) se for redistribuída.
 
-**LGPD:** a base não contém dados pessoais. Cada linha é uma célula de terreno de 1 km² num ano, sem informação sobre proprietários, ocupantes ou qualquer pessoa identificável; por isso a LGPD (Lei 13.709/2018) não se aplica. A redistribuição da base processada como release aguarda confirmação do professor sobre as licenças de compartilhamento pela mesma licença.
+**LGPD:** a base não contém dados pessoais. Cada linha é uma célula de terreno de 1 km² num ano, sem informação sobre proprietários, ocupantes ou qualquer pessoa identificável; por isso a LGPD (Lei 13.709/2018) não se aplica. A [base processada está publicada na release base-v1.0](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0), que informa as condições de atribuição e compartilhamento das fontes.
 
 ## Estrutura do repositório
 
@@ -72,7 +72,7 @@ docs/                 Proposta, fontes e decisões técnicas
 slides/               Apresentação
 ```
 
-A estrutura completa exigida para a entrega também prevê arquivos de pipeline, experimentos, artigo e apresentação, a serem desenvolvidos nas respectivas tarefas.
+Os resultados e registros de experimentos estão em `reports/` e `experiments/`.
 
 ## Reprodução
 
@@ -110,7 +110,7 @@ conforme a seção de dados; não há download automático dessa base nesta etap
 
 ## Resultados
 
-A avaliação dos modelos e a comparação com a linha de base ainda serão realizadas. A métrica principal prevista é a PR-AUC.
+Na comparação registrada em [reports/tables/comparacao_modelos.md](reports/tables/comparacao_modelos.md), o Gradient Boosting foi escolhido pela validação e obteve PR-AUC de 0,227 no teste; o baseline de persistência obteve 0,149. Os resultados completos, incluindo intervalos e análise estatística exploratória, estão em [docs/avaliacao-t15.md](docs/avaliacao-t15.md).
 
 ## Limitações
 

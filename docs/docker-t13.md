@@ -1,4 +1,32 @@
-# Execução preliminar dos baselines em contêiner
+# Reprodução dos baselines em contêiner
+
+A [release base-v1.0](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0)
+contém a base processada. Após clonar o repositório, com GitHub CLI e Docker
+instalados, execute na raiz do projeto, em Bash:
+
+```bash
+mkdir -p data/processed reports
+gh release download base-v1.0 -R RodrigoBertipalha/projeto-ml-ods -p base_celula_ano.parquet -D data/processed
+sha256sum data/processed/base_celula_ano.parquet
+docker build --build-arg "GIT_COMMIT=$(git rev-parse HEAD)" -t projeto-ml-ods .
+docker run --rm --volume "$PWD/data/processed:/app/data/processed:ro" --volume "$PWD/reports:/app/reports" projeto-ml-ods
+```
+
+O SHA-256 esperado é
+`53204c087c38f4c468f3d05e22d0eebf66f94e2b7599525bcef487a6b566763a`.
+
+As PR-AUCs esperadas são **0,1490** para persistência e **0,0785** para classe
+majoritária, com tolerância absoluta de **0,0001** sobre os valores registrados
+com quatro casas decimais. A primeira construção depende do download de
+dependências e pode levar vários minutos; o tempo varia conforme a conexão e a
+máquina. A execução dos baselines após a construção levou 0,232 segundo no teste
+local com Podman; o tempo total inclui também a preparação da imagem e da base.
+
+O workflow [Reprodução dos baselines](../.github/workflows/reproducao.yml) baixa
+e verifica a base, constrói a imagem, executa o contêiner e compara as métricas.
+Ele guarda `runs.csv` e `environment.json` como artefatos da execução. Isso
+verifica os baselines sobre a base publicada; não reconstrói os dados brutos nem
+repete o treinamento dos modelos.
 
 A execução usa a base processada indicada em `configs/base.yaml`. Prepare
 `data/processed/base_celula_ano.parquet` antes de iniciar: a imagem não baixa os

@@ -1,0 +1,46 @@
+name: Reprodução dos baselines
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baselines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e conferir a base publicada
+        run: |
+          mkdir -p data/processed reports
+          curl --fail --location --retry 3 -o data/processed/base_celula_ano.parquet https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/download/base-v1.0/base_celula_ano.parquet
+          echo '53204c087c38f4c468f3d05e22d0eebf66f94e2b7599525bcef487a6b566763a  data/processed/base_celula_ano.parquet' | sha256sum --check
+      - name: Construir e executar a imagem
+        run: |
+          docker build --build-arg "GIT_COMMIT=$GITHUB_SHA" -t projeto-ml-ods .
+          docker run --rm -v "$PWD/data/processed:/app/data/processed:ro" -v "$PWD/reports:/app/reports" projeto-ml-ods
+      - name: Conferir PR-AUC
+        run: |
+          python3 - <<'PY'
+          import csv
+          import math
+          with open('reports/runs.csv', newline='') as arquivo:
+              linhas = {linha['model']: float(linha['pr_auc']) for linha in csv.DictReader(arquivo)}
+          for modelo, esperado in {'persistence_t-1': 0.1490, 'majority_class': 0.0785}.items():
+              obtido = linhas[modelo]
+              if not math.isfinite(obtido) or abs(obtido - esperado) > 0.0001:
+                  raise SystemExit(f'{modelo}: PR-AUC {obtido}, esperado {esperado} ± 0.0001')
+              print(f'{modelo}: {obtido:.4f} (esperado {esperado:.4f})')
+          PY
+      - name: Guardar evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproducao-baselines
+          path: |
+            reports/runs.csv
+            reports/environment.json
+          if-no-files-found: warn
