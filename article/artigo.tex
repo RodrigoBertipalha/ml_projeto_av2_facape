@@ -24,24 +24,20 @@
 \maketitle
 
 \begin{abstract}
-O desmatamento na Caatinga reforça a necessidade de estratégias de monitoramento ambiental, em consonância com as metas 15.2 e 15.3 do Objetivo de Desenvolvimento Sustentável (ODS) 15. Este estudo avaliou modelos de Machine Learning para prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA). A base reuniu 101.502 observações, distribuídas em 11.278 células de 1 km$^2$ entre 2017 e 2025, com 6,4\% de registros positivos. Foram avaliados modelos de regressão logística, Random Forest e Gradient Boosting, utilizando validação cruzada espacial e teste temporal. O Gradient Boosting, selecionado pela validação, alcançou PR-AUC de 0,227 no teste, superando a persistência (0,149) e a classe majoritária (0,079). A comparação estatística teve caráter exploratório, e a análise de importância destacou o histórico de desmatamento como principal fator preditivo. Os resultados indicam que o modelo pode auxiliar a CPRH e o INEMA na priorização de células para análise por imagens de satélite em até sete dias, sem constituir evidência de infração ambiental.
+O desmatamento na Caatinga reforça a necessidade de estratégias de monitoramento ambiental, em consonância com as metas 15.2 e 15.3 do Objetivo de Desenvolvimento Sustentável (ODS) 15. Este estudo avaliou modelos de Machine Learning para prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA). A base reuniu 101.502 observações, distribuídas em 11.278 células de 1 km$^2$ entre 2017 e 2025, com 6,4\% de registros positivos. Foram avaliados modelos de regressão logística, Random Forest e Gradient Boosting, utilizando validação cruzada espacial e teste temporal. O Gradient Boosting, selecionado pela validação, alcançou PR-AUC de 0,227 no teste, superando a persistência (0,149) e a classe majoritária (0,079). A dependência do histórico de desmatamento pode dificultar a identificação de novas áreas ameaçadas. Os resultados indicam que o modelo pode auxiliar a CPRH e o INEMA na priorização de células para análise por imagens de satélite em até sete dias, sem constituir evidência de infração ambiental.
 \end{abstract}
 
 \section{Introdução}
-% ODS + meta numerada; problema local; pergunta; decisão; contribuição.
-O desmatamento na Caatinga é uma questão ambiental que reforça a necessidade de ações para preservar a vegetação nativa. De acordo com Arcoverde et al. \cite{arcoverde2024}, a remoção acumulada da vegetação nesse bioma aumentou de 29,54\% em 2000 para 43,05\% em 2023. Diante disso, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente à meta 15.3, que aborda o combate à desertificação e a recuperação de terras degradadas, além da meta 15.2, que se refere ao combate ao desmatamento \cite{gtagenda2030ods15}.
 
-O emprego de técnicas de Machine Learning pode auxiliar no monitoramento ambiental ao possibilitar a identificação de regiões com maior risco de desmatamento, conforme evidenciado no estudo de Cué La Rosa et al. \cite{cuelarosa2024}, realizado na Amazônia brasileira. Com base nessa possibilidade, este estudo busca avaliar a aplicação dessas técnicas nos municípios de Petrolina, em Pernambuco, e Juazeiro, na Bahia, utilizando dados históricos, ambientais e geoespaciais.
+Segundo Arcoverde et al. \cite{arcoverde2024}, a remoção acumulada da vegetação nativa da Caatinga aumentou de 29,54\% em 2000 para 43,05\% em 2023. Diante da vulnerabilidade ambiental do semiárido, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente às metas 15.3, de combate à desertificação, e 15.2, de combate ao desmatamento \cite{gtagenda2030ods15}.
 
-Ganassoli et al. \cite{ganassoli2026} analisaram os fatores associados ao desmatamento na Caatinga piauiense por meio de técnicas estatísticas e de Machine Learning, identificando a existência de dependência espacial entre os municípios. Já Cué La Rosa et al. \cite{cuelarosa2024} utilizaram o algoritmo XGBoost para estimar áreas sob alerta de desmatamento na Amazônia brasileira, destacando a importância dos dados históricos para a previsão.
+Ganassoli et al. \cite{ganassoli2026} identificaram dependência espacial entre municípios ao analisar o desmatamento na Caatinga piauiense. Cué La Rosa et al. \cite{cuelarosa2024} utilizaram o XGBoost para prever áreas sob alerta de desmatamento na Amazônia, destacando a importância dos dados históricos. Alves et al. \cite{alves2023} verificaram que 49,2\% do desmatamento observado ocorreu em áreas classificadas pela PrevisIA como de risco alto e muito alto. Rojas et al. \cite{rojas2021} destacaram a relevância da proximidade de áreas agrícolas e estradas, além das limitações de generalização entre regiões.
 
-Outros estudos também demonstram o potencial da utilização de modelos preditivos no monitoramento ambiental. Alves et al. \cite{alves2023}, ao avaliarem a plataforma PrevisIA, verificaram que 49,2\% do desmatamento observado ocorreu em áreas classificadas como de risco alto e muito alto. Rojas et al. \cite{rojas2021}, por sua vez, identificaram a importância da proximidade de áreas agrícolas e estradas na previsão do desmatamento, além de destacarem as limitações da aplicação do modelo em diferentes regiões. Diante dessas abordagens, este estudo diferencia-se por considerar a previsão anual do risco de desmatamento na Caatinga em escala local, utilizando dados específicos da região estudada.
+Diferentemente dessas abordagens, este estudo busca responder à seguinte pergunta: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA) com desempenho em PR-AUC superior à linha de base por persistência?
 
-A partir desse objetivo, busca-se responder à seguinte pergunta de pesquisa: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina e Juazeiro com desempenho em PR-AUC superior à linha de base por persistência?
+Adotou-se a classificação binária supervisionada em células de 1 km$^2$, entre 2017 e 2025, utilizando a PR-AUC como métrica principal devido ao desbalanceamento das classes \cite{saito2015}. A validação espacial e temporal busca reduzir estimativas excessivamente otimistas de desempenho \cite{roberts2017}.
 
-Para responder a essa questão, propõe-se uma abordagem de classificação binária supervisionada, considerando células de 1 km$^2$ e dados de desmatamento no período de 2017 a 2025. A escolha da área sob a curva precisão-revocação (PR-AUC) como principal métrica de avaliação deve-se ao desbalanceamento das classes, conforme discutido por Saito e Rehmsmeier \cite{saito2015}. Também serão consideradas estratégias de validação espacial e temporal, pois ignorar essas dependências pode resultar em estimativas de desempenho excessivamente otimistas \cite{roberts2017}.
-
-A principal contribuição deste estudo é avaliar a capacidade dos modelos preditivos de auxiliar no monitoramento ambiental da região estudada. Caso o modelo indique um risco de desmatamento igual ou superior ao limiar $c$, estabelecido na validação, sugere-se que as equipes de monitoramento ambiental da Agência Estadual de Meio Ambiente (CPRH), em Pernambuco, e do Instituto do Meio Ambiente e Recursos Hídricos (INEMA), na Bahia, deem prioridade à análise da célula por meio de imagens de satélite em até sete dias.
+Como contribuição prática, caso o modelo indique risco igual ou superior ao limiar $c$, definido na validação, propõe-se que as equipes de monitoramento ambiental da CPRH, em Pernambuco, e do INEMA, na Bahia, priorizem a análise da célula por imagens de satélite em até sete dias. Falsos positivos geram gastos desnecessários de monitoramento, enquanto falsos negativos deixam áreas ameaçadas sem acompanhamento preventivo.
 
 \section{Métodos}
 
@@ -165,8 +161,17 @@ Como trabalhos futuros, sugere-se ampliar a área de estudo, investigar as diver
 O Gradient Boosting apresentou PR-AUC de 0,227 no teste temporal, superando a linha de base por persistência (0,149) e demonstrando a capacidade de identificar padrões de risco de desmatamento além do histórico do ano anterior. Considerando as limitações dos dados e do modelo, recomenda-se sua utilização como ferramenta de apoio à priorização de áreas para monitoramento ambiental em Petrolina e Juazeiro, sendo necessária a ampliação e a validação do estudo em outras regiões da Caatinga.
 
 \section*{Disponibilidade}
-Código, dados (link/hash) e instruções: preencher (URL do repositório, tag
-\texttt{v1.0-entrega}, comando \texttt{docker run}).
+
+O código e as instruções de reprodução estão disponíveis em
+\url{https://github.com/RodrigoBertipalha/projeto-ml-ods}.
+A base processada está disponível na release \texttt{base-v1.0},
+com verificação de integridade por SHA-256. O ambiente utiliza
+Docker com Python 3.13. Para reproduzir os resultados, execute
+\texttt{docker build -t projeto-ml .} e
+\texttt{docker run --rm projeto-ml}.
+A reprodução foi validada em ambiente limpo por meio do GitHub
+Actions, com tolerância de $\pm 0{,}001$ para as métricas de PR-AUC
+dos modelos no teste temporal.
 \section*{Declaração de uso de inteligência artificial generativa}
 
 Durante o desenvolvimento deste trabalho, foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code para auxiliar nas diferentes etapas do projeto. Na pesquisa acadêmica, essas ferramentas contribuíram para a busca de referências, a compreensão dos artigos científicos, a organização das informações e o apoio à escrita e revisão dos textos.
