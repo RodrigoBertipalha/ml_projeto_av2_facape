@@ -35,7 +35,7 @@ avaliar:
 	$(PYTHON) -m src.evaluation.testes_estatisticos
 
 # Interpretação do modelo campeão (T16).
-interpretar
+interpretar:
 	$(PYTHON) -m src.evaluation.interpretacao
 
 # Gera as tabelas LaTeX utilizadas no artigo.
