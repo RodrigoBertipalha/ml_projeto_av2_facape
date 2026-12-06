@@ -6,7 +6,7 @@ BASE_URL ?= https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/downloa
 BASE_PATH ?= data/processed/base_celula_ano.parquet
 BASE_SHA256 ?= 53204c087c38f4c468f3d05e22d0eebf66f94e2b7599525bcef487a6b566763a
 
-.PHONY: baixar-base data baselines train avaliar interpretar ambiente reproduzir all
+.PHONY: baixar-base data baselines train avaliar interpretar tabelas-artigo ambiente reproduzir all
 
 # Baixa a base processada da release base-v1.0 se ausente e confere o SHA-256.
 baixar-base:
@@ -35,8 +35,12 @@ avaliar:
 	$(PYTHON) -m src.evaluation.testes_estatisticos
 
 # Interpretação do modelo campeão (T16).
-interpretar:
+interpretar
 	$(PYTHON) -m src.evaluation.interpretacao
+
+# Gera as tabelas LaTeX utilizadas no artigo.
+tabelas-artigo:
+	$(PYTHON) -m src.evaluation.gerar_tabelas_artigo
 
 # Registra versões, commit da imagem e dependências em reports/environment.json.
 ambiente:
@@ -46,7 +50,7 @@ ambiente:
 reproduzir:
 	@set -e; \
 	inicio=$$(date +%s); \
-	$(MAKE) baixar-base baselines train avaliar interpretar; \
+	$(MAKE) baixar-base baselines train avaliar interpretar tabelas-artigo; \
 	fim=$$(date +%s); \
 	duracao=$$((fim - inicio)); \
 	$(PYTHON) -m src.executar_baseline --apenas-ambiente --duracao "$$duracao"; \
