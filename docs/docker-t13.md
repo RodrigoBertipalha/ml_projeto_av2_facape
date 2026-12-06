@@ -17,6 +17,8 @@ docker run --rm \
   projeto-ml
 ```
 
+*(Em sistemas Linux com SELinux ativo, como Fedora com Podman, adicione `:z` ou `:Z` aos volumes para permitir escrita pelo contêiner — ex.: `-v "$PWD/reports:/app/reports:z"` ou, no `docker-compose.yml`, `./reports:/app/reports:z` e `./experiments:/app/experiments:z`.)*
+
 O `CMD` padrão (`make reproduzir`) baixa a base da release `base-v1.0` se ela não
 estiver montada em `data/processed/`, verifica o SHA-256 e executa em sequência:
 baselines (`src.baselines`), treino/avaliação (`src.train`), testes estatísticos
