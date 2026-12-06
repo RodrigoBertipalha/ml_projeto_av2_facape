@@ -5,13 +5,16 @@ Requisitos: RQ-PRE-02, RQ-PRE-03
 - Split temporal: treino até 2022, teste 2023-2024
 - Validação cruzada GroupKFold por bloco espacial (10 km), repetida
 - Alvo binário (desmatou >= 1 ha) -> classificadores e PR-AUC
-- Parâmetros lidos de configs/base.yaml
+- Parâmetros lidos de configs/base.yaml; a semente vem da variável de ambiente SEED,
+  quando definida (RQ-REP-02), e do campo seed do YAML caso contrário
 
 Uso:  python -m src.pipeline [--config configs/base.yaml]
 """
 from __future__ import annotations
 
 import argparse
+import os
+import random
 from pathlib import Path
 
 import numpy as np
@@ -31,8 +34,17 @@ DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "configs" / "base.yaml"
 
 # ---------------------------------------------------------------- config
 def load_config(path: str | Path = DEFAULT_CONFIG) -> dict:
+    """Lê a configuração. A variável de ambiente SEED (definida no Dockerfile e no Makefile)
+    tem prioridade sobre o campo seed do YAML e é propagada para random e numpy; o mesmo
+    cfg["seed"] alimenta todos os random_state (RQ-REP-02)."""
     with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        cfg = yaml.safe_load(f)
+    semente = os.environ.get("SEED", "").strip()
+    if semente:
+        cfg["seed"] = int(semente)
+    random.seed(cfg["seed"])
+    np.random.seed(cfg["seed"])
+    return cfg
 
 
 # ---------------------------------------------------------------- dados
