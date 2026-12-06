@@ -19,13 +19,48 @@ RUNS_COLUMNS = [
 ROOT = Path(__file__).resolve().parents[1]
 
 
+GIT_META = Path("/tmp/gitmeta")  # HEAD e refs do .git copiados pelo Dockerfile
+
+
+def commit_dos_metadados(pasta: Path = GIT_META) -> str:
+    """Hash completo do commit lido de HEAD/refs (sem precisar do git instalado).
+    Funciona com branch (HEAD aponta para refs/heads/...) e com tag ou commit
+    em HEAD destacado (HEAD contém o próprio hash). Retorna '' se não encontrar."""
+    try:
+        head = (pasta / "HEAD").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    if not head.startswith("ref:"):
+        return head if len(head) == 40 else ""
+    ref = head.split(":", 1)[1].strip()
+    try:
+        return (pasta / ref).read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+    try:
+        for linha in (pasta / "packed-refs").read_text(encoding="utf-8").splitlines():
+            partes = linha.split()
+            if len(partes) == 2 and partes[1] == ref:
+                return partes[0]
+    except OSError:
+        pass
+    return ""
+
+
+def commit_da_imagem() -> str:
+    """Commit do código dentro do contêiner: GIT_COMMIT (--build-arg), se informado;
+    senão, os metadados do .git copiados no build."""
+    env_commit = os.environ.get("GIT_COMMIT", "").strip()
+    if env_commit and env_commit != "desconhecido":
+        return env_commit
+    return commit_dos_metadados()
+
+
 def git_commit() -> str:
     """Hash curto do commit; '-dirty' se há alterações em arquivos rastreados
     (ignora o próprio runs.csv e reports/, que mudam a cada execução).
-    Fora de um repositório Git (ex.: contêiner), usa a variável GIT_COMMIT."""
-    env_commit = os.environ.get("GIT_COMMIT", "").strip()
-    if env_commit == "desconhecido":
-        env_commit = ""
+    Fora de um repositório Git (ex.: contêiner), usa GIT_COMMIT ou os metadados do .git."""
+    env_commit = commit_da_imagem()
     try:
         h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                            text=True, cwd=ROOT, timeout=5)

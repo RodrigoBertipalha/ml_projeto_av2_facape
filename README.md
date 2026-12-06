@@ -70,6 +70,9 @@ reports/tables/       Tabelas geradas
 article/              Artigo
 docs/                 Proposta, fontes e decisões técnicas
 slides/               Apresentação
+Dockerfile            Imagem fixada por digest; executa make reproduzir
+docker-compose.yml    Comando único com volumes de saída
+Makefile              Etapas do pipeline (make all = make reproduzir)
 ```
 
 Os resultados e registros de experimentos estão em `reports/` e `experiments/`.
@@ -85,7 +88,15 @@ docker run --rm projeto-ml
 
 O comando padrão executa `make reproduzir` (`make all`), que baixa a base processada da [release base-v1.0](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0) se ela não existir em `data/processed/`, verifica o SHA-256 e executa em sequência os baselines (`src.baselines`), o treino e avaliação dos modelos (`src.train`), os testes estatísticos (`src.evaluation.testes_estatisticos`), a interpretação do campeão (`src.evaluation.interpretacao`), a geração automática das tabelas LaTeX do artigo (`src.evaluation.gerar_tabelas_artigo`) e o registro de ambiente (`reports/environment.json`).
 
-Para salvar os resultados gerados (`experiments/` e `reports/`) no computador e registrar o commit na imagem:
+A semente é a variável de ambiente `SEED` (padrão 42, definida no Dockerfile e no Makefile), que tem prioridade sobre o campo `seed` de `configs/base.yaml` e é propagada para `random`, `numpy` e todos os `random_state`. O commit do código é gravado em `reports/environment.json` a partir dos metadados do `.git` copiados no build, mesmo sem `--build-arg`.
+
+Alternativa em um único comando, já com os volumes de saída (`docker-compose.yml`):
+
+```bash
+docker compose up --build
+```
+
+Para salvar os resultados gerados (`experiments/` e `reports/`) no computador com `docker run`, informando o commit explicitamente:
 
 ```bash
 mkdir -p experiments reports

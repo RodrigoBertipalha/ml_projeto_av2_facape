@@ -9,6 +9,7 @@ from importlib.metadata import distributions
 from pathlib import Path
 
 from src.baselines import run
+from src.runlog import commit_da_imagem, git_commit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,8 @@ def registrar_ambiente(reports: Path, duracao: float | None = None) -> None:
     reports.mkdir(parents=True, exist_ok=True)
     ambiente = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit_imagem": os.environ.get("GIT_COMMIT", "desconhecido"),
+        "git_commit_imagem": commit_da_imagem() or git_commit() or "desconhecido",
+        "seed": os.environ.get("SEED", "não definida"),
         "python": platform.python_version(),
         "plataforma": platform.platform(),
         "dependencias": dict(sorted((d.metadata["Name"], d.version) for d in distributions())),

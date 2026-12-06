@@ -1,4 +1,8 @@
 .git
+!.git/HEAD
+!.git/refs/heads
+!.git/refs/tags
+!.git/packed-refs
 .venv
 __pycache__
 *.py[cod]
