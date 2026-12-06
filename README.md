@@ -107,7 +107,7 @@ docker run --rm \
   projeto-ml
 ```
 
-*(Em sistemas Linux com SELinux ativo, como Fedora com Podman, adicione `:Z` ao final dos volumes, ex.: `-v "$PWD/reports:/app/reports:Z"`.)*
+*(Em sistemas Linux com SELinux ativo, como Fedora com Podman, adicione `:z` ou `:Z` ao final dos volumes para evitar `PermissionError` ao gravar resultados — tanto no `docker run`, ex.: `-v "$PWD/reports:/app/reports:z"`, quanto nos volumes do `docker-compose.yml`, ex.: `./reports:/app/reports:z` e `./experiments:/app/experiments:z`.)*
 
 **Tempo estimado:** em uma máquina x86_64 com 8 núcleos / 16 threads, 16 GB de RAM e SSD NVMe, o build do zero levou ~1 min (depende da conexão) e o pipeline completo levou **~25 min** (~5 min para download, baselines e treino T14; ~19 min para os testes estatísticos T15 — ~3 min nos 30 folds em paralelo com `evaluation.jobs: -1` e ~16 min nos 10.000 bootstraps por bloco; < 1 min para a interpretação T16). Em runners padrão do GitHub Actions (2–4 vCPUs), o pipeline completo pode levar ~30–40 min.
 
