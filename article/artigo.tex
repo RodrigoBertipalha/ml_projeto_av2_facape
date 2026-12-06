@@ -13,8 +13,22 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{siunitx}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \usepackage[margin=2.5cm]{geometry}
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{float}
+
+% Espaçamento entre figuras, tabelas e texto
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\floatsep}{8pt}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 
 \title{Previsão de risco de desmatamento na Caatinga utilizando Machine Learning: um estudo em Petrolina (PE) e Juazeiro (BA)}
 \author{Rodrigo Otavio Bertipalha de Paula Martins \\ Pamela Cardoso Araujo \\ Lucas Henrique Cipriano Lima \\ Sebastião Araujo Rodrigues \\ Machine Learning --- FACAPE 2026.2}
@@ -24,99 +38,150 @@
 \maketitle
 
 \begin{abstract}
-% 120-180 palavras: problema, dados, método, resultado com número, decisão.
-preencher.
+O desmatamento na Caatinga reforça a necessidade de estratégias de monitoramento ambiental, em consonância com as metas 15.2 e 15.3 do Objetivo de Desenvolvimento Sustentável (ODS) 15. Este estudo avaliou modelos de Machine Learning para prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA). A base reuniu 101.502 observações, distribuídas em 11.278 células de 1 km$^2$ entre 2017 e 2025, com 6,4\% de registros positivos. Foram avaliados modelos de regressão logística, Random Forest e Gradient Boosting, utilizando validação cruzada espacial e teste temporal. O Gradient Boosting, selecionado pela validação, alcançou PR-AUC de 0,227 no teste, superando a persistência (0,149) e a classe majoritária (0,079). A dependência do histórico de desmatamento pode dificultar a identificação de novas áreas ameaçadas. Os resultados indicam que o modelo pode auxiliar a CPRH e o INEMA na priorização de células para análise por imagens de satélite em até sete dias, sem constituir evidência de infração ambiental.
 \end{abstract}
 
 \section{Introdução}
-% ODS + meta numerada; problema local; pergunta; decisão; contribuição.
-O desmatamento na Caatinga é uma questão ambiental que reforça a necessidade de ações para preservar a vegetação nativa. De acordo com Arcoverde et al. \cite{arcoverde2024}, a remoção acumulada da vegetação nesse bioma aumentou de 29,54\% em 2000 para 43,05\% em 2023. Diante disso, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente à meta 15.3, que aborda o combate à desertificação e a recuperação de terras degradadas, além da meta 15.2, que se refere ao combate ao desmatamento \cite{gtagenda2030ods15}.
 
-O emprego de técnicas de Machine Learning pode auxiliar no monitoramento ambiental ao possibilitar a identificação de regiões com maior risco de desmatamento, conforme evidenciado no estudo de Cué La Rosa et al. \cite{cuelarosa2024}, realizado na Amazônia brasileira. Com base nessa possibilidade, este estudo busca avaliar a aplicação dessas técnicas nos municípios de Petrolina, em Pernambuco, e Juazeiro, na Bahia, utilizando dados históricos, ambientais e geoespaciais.
+Segundo Arcoverde et al. \cite{arcoverde2024}, a remoção acumulada da vegetação nativa da Caatinga aumentou de 29,54\% em 2000 para 43,05\% em 2023. Diante da vulnerabilidade ambiental do semiárido, evidenciada pelo núcleo de desertificação de Cabrobó, este estudo está vinculado ao Objetivo de Desenvolvimento Sustentável (ODS) 15 --- Vida Terrestre, especialmente às metas 15.3, de combate à desertificação e recuperação de terras degradadas, e 15.2, de combate ao desmatamento \cite{gtagenda2030ods15}.
 
-Ganassoli et al. \cite{ganassoli2026} analisaram os fatores associados ao desmatamento na Caatinga piauiense por meio de técnicas estatísticas e de Machine Learning, identificando a existência de dependência espacial entre os municípios. Já Cué La Rosa et al. \cite{cuelarosa2024} utilizaram o algoritmo XGBoost para estimar áreas sob alerta de desmatamento na Amazônia brasileira, destacando a importância dos dados históricos para a previsão.
+Ganassoli et al. \cite{ganassoli2026} identificaram dependência espacial entre municípios ao analisar o desmatamento na Caatinga piauiense. Cué La Rosa et al. \cite{cuelarosa2024} utilizaram o XGBoost para prever áreas sob alerta de desmatamento na Amazônia, destacando a importância dos dados históricos. Alves et al. \cite{alves2023} verificaram que 49,2\% do desmatamento observado ocorreu em áreas classificadas pela PrevisIA como de risco alto e muito alto. Rojas et al. \cite{rojas2021} destacaram a relevância da proximidade de áreas agrícolas e estradas, além das limitações de generalização entre regiões.
 
-Outros estudos também demonstram o potencial da utilização de modelos preditivos no monitoramento ambiental. Alves et al. \cite{alves2023}, ao avaliarem a plataforma PrevisIA, verificaram que 49,2\% do desmatamento observado ocorreu em áreas classificadas como de risco alto e muito alto. Rojas et al. \cite{rojas2021}, por sua vez, identificaram a importância da proximidade de áreas agrícolas e estradas na previsão do desmatamento, além de destacarem as limitações da aplicação do modelo em diferentes regiões. Diante dessas abordagens, este estudo diferencia-se por considerar a previsão anual do risco de desmatamento na Caatinga em escala local, utilizando dados específicos da região estudada.
+Diferentemente das abordagens apresentadas, este estudo propõe a classificação do risco anual de desmatamento na Caatinga em escala local, buscando responder à seguinte pergunta: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina (PE) e Juazeiro (BA) com desempenho em PR-AUC superior à linha de base por persistência?
 
-A partir desse objetivo, busca-se responder à seguinte pergunta de pesquisa: modelos de Machine Learning conseguem prever o risco anual de desmatamento em Petrolina e Juazeiro com desempenho em PR-AUC superior à linha de base por persistência?
+Adotou-se a classificação binária supervisionada em células de 1 km$^2$, entre 2017 e 2025, utilizando a PR-AUC como métrica principal devido ao desbalanceamento das classes \cite{saito2015}. A validação espacial e temporal busca reduzir estimativas excessivamente otimistas de desempenho \cite{roberts2017}.
 
-Para responder a essa questão, propõe-se uma abordagem de classificação binária supervisionada, considerando células de 1 km$^2$ e dados de desmatamento no período de 2017 a 2025. A escolha da área sob a curva precisão-revocação (PR-AUC) como principal métrica de avaliação deve-se ao desbalanceamento das classes, conforme discutido por Saito e Rehmsmeier \cite{saito2015}. Também serão consideradas estratégias de validação espacial e temporal, pois ignorar essas dependências pode resultar em estimativas de desempenho excessivamente otimistas \cite{roberts2017}.
-
-A principal contribuição deste estudo é avaliar a capacidade dos modelos preditivos de auxiliar no monitoramento ambiental da região estudada. Caso o modelo indique um risco de desmatamento igual ou superior ao limiar $c$, estabelecido na validação, sugere-se que as equipes de monitoramento ambiental da Agência Estadual de Meio Ambiente (CPRH), em Pernambuco, e do Instituto do Meio Ambiente e Recursos Hídricos (INEMA), na Bahia, deem prioridade à análise da célula por meio de imagens de satélite em até sete dias.
+Como contribuição prática, caso o modelo indique risco igual ou superior ao limiar $c$, definido na validação, propõe-se que as equipes de monitoramento ambiental da CPRH, em Pernambuco, e do INEMA, na Bahia, priorizem a análise da célula por imagens de satélite em até sete dias. Falsos positivos geram gastos desnecessários de monitoramento, enquanto falsos negativos deixam áreas ameaçadas sem acompanhamento preventivo.
 
 \section{Métodos}
+
+A metodologia deste estudo compreende a construção da base de dados, a preparação e validação dos atributos, o treinamento dos modelos de Machine Learning e a avaliação estatística de seus desempenhos.
+
 \subsection{Dados}
-% fonte, licença, recorte, volume, alvo, limpeza, LGPD.
 
-A área de estudo compreende os municípios de Petrolina (PE) e Juazeiro (BA), situados em margens opostas do rio São Francisco, no semiárido e integralmente no bioma Caatinga, com cerca de 11.280 km$^2$. A unidade de análise é a célula de 1 km$^2$ em um ano. A grade foi gerada no sistema SIRGAS 2000/UTM 24S, com origem alinhada a múltiplos de 1 km, sobre os limites municipais de 2022 do IBGE \cite{ibge2022}. Cada célula foi atribuída ao município que contém o seu centroide, o que evita dupla contagem na divisa estadual e reproduz a área oficial com erro inferior a 0,1\%. Resultaram 11.278 células, sendo 6.721 em Juazeiro e 4.557 em Petrolina. O período de análise abrange os anos-alvo de 2017 a 2025, com atributos derivados de dados de 2015 a 2024.
+A área de estudo compreende Petrolina (PE) e Juazeiro (BA), municípios do semiárido situados no bioma Caatinga, com aproximadamente 11.280 km$^2$. A grade de células de 1 km$^2$ foi construída no sistema SIRGAS 2000/UTM 24S, utilizando os limites municipais de 2022 do IBGE \cite{ibge2022}. A atribuição pelo centroide resultou em 11.278 células, sendo 6.721 em Juazeiro e 4.557 em Petrolina. A base contém 101.502 observações entre 2017 e 2025, com atributos derivados de dados de 2015 a 2024, sem valores ausentes e com 6.447 registros positivos (6,4\%).
 
-Foram integradas seis bases públicas. O desmatamento provém do PRODES Caatinga, do INPE, sob licença CC BY-SA 4.0 \cite{prodescaatinga}. A cobertura da terra vem da Coleção 10 do MapBiomas, com 30 m de resolução e licença CC BY 4.0 \cite{souza2020}. Os focos de queimada vêm do Programa Queimadas do INPE, restritos ao satélite de referência, que é o adotado pelo programa para comparações entre anos \cite{bdqueimadas}. A precipitação é a do produto diário CHIRPS v2.0, com 0,05$^\circ$ de resolução e em domínio público \cite{funk2015}. As vias vêm do OpenStreetMap, sob licença ODbL \cite{openstreetmap2020}. Para os arquivos armazenados em \texttt{data/raw/}, registraram-se a origem, a data de acesso e o hash SHA-256, o que permite verificar os insumos utilizados na reconstrução da base. A malha municipal do IBGE foi obtida por meio do pacote \texttt{geobr}.
+Foram integradas seis bases públicas: PRODES Caatinga (CC BY-SA 4.0) \cite{prodescaatinga}, MapBiomas Coleção 10 (CC BY 4.0), com resolução de 30 m \cite{souza2020}, Programa Queimadas do INPE, restrito ao satélite de referência \cite{bdqueimadas}, CHIRPS v2.0, em domínio público e com resolução de 0,05$^\circ$ \cite{funk2015}, OpenStreetMap (ODbL) \cite{openstreetmap2020} e malhas municipais do IBGE. A origem, a data de acesso e o hash SHA-256 dos arquivos armazenados em \texttt{data/raw/} estão documentados no repositório.
 
-As imagens do PRODES Caatinga de um ano $t$ datam de agosto a dezembro, de modo que o incremento de $t$ representa a supressão de vegetação ocorrida entre a imagem de $t-1$ e a de $t$. A célula é rotulada como positiva quando o incremento em seu interior é igual ou superior a 1 ha (0,01 km$^2$), a área mínima mapeável do PRODES. Esse limiar impede que fragmentos de polígonos vizinhos, com poucos metros quadrados dentro da célula, sejam contados como desmatamento. Os polígonos de reservatório, que correspondem a áreas alagadas por represas, foram excluídos. O ano de 2016 não foi usado como alvo: como não há incremento publicado para 2015, o incremento de 2016 acumula dois anos.
+As imagens do PRODES Caatinga são obtidas entre agosto e dezembro. O alvo é positivo quando o incremento de desmatamento na célula, entre as imagens dos anos $t-1$ e $t$, é igual ou superior a 1 ha. Foram excluídos os polígonos de reservatórios e o ano-alvo de 2016, cujo incremento acumula dois anos.
 
-Sete atributos descrevem cada observação, com informações anteriores ao período do rótulo, exceto pela limitação temporal da malha viária. São eles a proporção de vegetação nativa no MapBiomas de $t-2$, a precipitação acumulada e o número de focos de queimada, contados dentro da célula e em um raio de 5 km do seu centro. Precipitação e focos usam a janela de 1º de agosto de $t-2$ a 31 de julho de $t-1$. Completam o conjunto a fração da célula já desmatada até $t-1$, o indicador de desmatamento em $t-1$ e a distância à via principal mais próxima. O indicador de $t-1$ é também a entrada da linha de base por persistência. A contagem em raio foi adotada porque apenas 0,5\% das observações têm foco dentro da célula, contra 20,1\% no raio de 5 km.
+Os sete atributos são: proporção de vegetação nativa em $t-2$, precipitação acumulada, focos de queimada na célula, focos em um raio de 5 km, fração desmatada até $t-1$, indicador de desmatamento em $t-1$ e distância à via principal mais próxima. Precipitação e focos compreendem o período de 1º de agosto de $t-2$ a 31 de julho de $t-1$. A contagem em raio foi adotada devido à baixa ocorrência de focos dentro das células (0,5\%, contra 20,1\% no raio de 5 km).
 
-Essas janelas decorrem do controle de vazamento temporal. O período do rótulo começa na imagem PRODES de $t-1$ (entre agosto e dezembro de $t-1$), e nenhum atributo, com exceção da malha viária, utiliza informações posteriores a esse início: precipitação e focos terminam em 31 de julho de $t-1$; a fração desmatada e o indicador de desmatamento vão até a própria imagem de $t-1$, que marca o começo do período rotulado; e a vegetação nativa é a do MapBiomas de $t-2$. A malha viária, de data fixa, é discutida nas limitações. Pelo mesmo motivo, o MapBiomas de $t-1$, que pode já registrar derrubadas que o PRODES atribui a $t$, foi descartado. Também ficaram fora a área desmatada em $t$ e o acúmulo até $t$, que contêm o próprio alvo. Os identificadores de célula, ano e município não são usados como atributos. A divisão entre treino e teste é temporal: os anos-alvo de 2017 a 2022 formam o treino e os de 2023 a 2025, o teste, reservado para a avaliação final dos modelos. Dentro do treino, cada célula recebeu um bloco espacial de 10 $\times$ 10 km, em um total de 143 blocos, que serve de grupo na validação cruzada: células do mesmo bloco ficam sempre juntas no mesmo fold, como recomendado para dados com dependência espacial \cite{roberts2017}. As decisões e suas justificativas estão registradas no repositório do projeto (D1 a D11).
+Para controlar o vazamento temporal, foram excluídos o MapBiomas de $t-1$, a área desmatada em $t$, o acúmulo de desmatamento até $t$ e os identificadores de célula, ano e município. As decisões estão documentadas em \texttt{docs/decisoes-tecnicas.md} (D1 a D11).
 
-A base final contém 101.502 observações (11.278 células em 9 anos), sem valores ausentes. Dessas, 6.447 são positivas (6,4\%), com variação anual entre 4,0\% (2017) e 10,5\% (2024), o que caracteriza um problema de classificação desbalanceada.
+A malha viária de janeiro de 2020 representa uma possibilidade de vazamento temporal para os anos-alvo de 2017 a 2020. Para reduzir esse efeito, foram utilizadas apenas as vias principais. A análise de ablação apresentou diferença de PR-AUC de $-0{,}001$ no teste para os três modelos, com intervalos de confiança de 95\% incluindo zero, sem eliminar a possibilidade de vazamento residual.
 
-Os dados têm limitações. O PRODES mapeia apenas o corte raso e não capta a degradação gradual da Caatinga \cite{arcoverde2024}, e o limiar de 1 ha ignora clareiras menores. O indicador de $t-1$ para o alvo de 2017 herda o incremento bienal de 2016. A malha viária é de janeiro de 2020, a versão histórica mais antiga disponível na Geofabrik, e, portanto, posterior ao período dos atributos dos alvos de 2017 a 2020. Para limitar esse efeito e o do esforço crescente de mapeamento, que multiplicou por 4,5 o comprimento de vias mapeadas no recorte entre 2016 e 2024, foram usadas apenas as vias principais, que cresceram cerca de 15\% entre 2016 e 2020. O efeito residual foi avaliado por ablação, treinando os modelos com e sem esse atributo: no teste, a diferença de PR-AUC foi de $-0,001$ nos três modelos, com intervalo de confiança de 95\% incluindo zero, e na validação o ganho foi pequeno (entre 0,004 e 0,006). Portanto, não foi detectado ganho de desempenho no teste com a inclusão da malha viária, embora esse resultado não elimine completamente a possibilidade de vazamento temporal residual. O satélite de referência detecta só parte dos focos, o que torna o atributo esparso. O pixel do CHIRPS, de cerca de 5,5 km, é maior que a célula, então a precipitação varia mais entre anos do que entre células. Por fim, o recorte de dois municípios limita a generalização para o restante do bioma.
+Outras limitações incluem a detecção exclusiva de corte raso pelo PRODES \cite{arcoverde2024}, a exclusão de clareiras menores que 1 ha, o incremento bienal de 2016 utilizado no indicador de desmatamento anterior para 2017, a detecção parcial de queimadas, a resolução espacial do CHIRPS e o recorte de apenas dois municípios.
 
-A base de dados utilizada neste estudo não contém informações pessoais. Cada registro corresponde a uma célula de terreno de 1 km$^2$ em determinado ano, sem informações sobre proprietários, ocupantes ou outras pessoas identificáveis. Dessa forma, o estudo não envolve o tratamento de dados pessoais, conforme o escopo da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
-
+A base não contém informações pessoais identificáveis, não envolvendo o tratamento de dados pessoais no âmbito da LGPD (Lei nº 13.709/2018).
 \subsection{Preparação e validação}
-% pipeline, split, CV repetida, ausência de vazamento.
-A preparação dos dados foi realizada utilizando as classes Pipeline e ColumnTransformer da biblioteca scikit-learn (Pedregosa et al., 2011). Como os atributos utilizados são numéricos, o pré-processamento foi composto pela imputação de valores ausentes pela mediana, seguida da padronização dos dados. Essas etapas foram ajustadas exclusivamente com os dados de treinamento de cada partição, evitando que informações dos conjuntos de validação e teste influenciassem o pré-processamento.
 
-A divisão dos dados foi realizada de forma temporal, considerando os anos de 2017 a 2022 para treinamento, com 67.668 observações, e os anos de 2023 a 2025 para teste, com 33.834 observações. Essa estratégia foi adotada para aproximar a avaliação das condições reais de utilização do modelo, em que informações anteriores são utilizadas para prever eventos futuros.
+A divisão temporal separou o treino (2017 a 2022; 67.668 observações) do teste (2023 a 2025; 33.834 observações), reservado à avaliação final, sem influenciar decisões de modelagem.
 
-Para a seleção do modelo, utilizou-se a validação cruzada com cinco partições agrupadas por blocos espaciais, repetida três vezes, totalizando 15 avaliações por combinação de hiperparâmetros. O agrupamento assegura que células pertencentes ao mesmo bloco não sejam distribuídas entre os conjuntos de treinamento e validação, reduzindo os efeitos da autocorrelação espacial (Roberts et al., 2017). Entretanto, células vizinhas pertencentes a blocos diferentes ainda podem apresentar dependência espacial, constituindo uma limitação do procedimento.
+O pré-processamento utilizou \texttt{Pipeline} e \texttt{ColumnTransformer} do scikit-learn \cite{pedregosa2011}, com imputação pela mediana e padronização, ajustadas apenas no treino de cada partição. O ramo categórico permaneceu inativo.
 
-Devido ao desbalanceamento das classes, adotou-se a PR-AUC (precisão média, AP) como principal métrica de avaliação, por representar melhor o desempenho dos modelos na identificação da classe positiva (Saito e Rehmsmeier, 2015). Como métricas complementares, foram utilizadas a ROC-AUC, a precisão, a revocação e o F1-score.
+A validação cruzada utilizou \texttt{GroupKFold} em 143 blocos de 10 $\times$ 10 km, com cinco partições e três repetições, utilizando as mesmas divisões para todos os modelos e conjuntos de atributos. Células do mesmo bloco permaneceram juntas, embora persista a possibilidade de dependência entre blocos vizinhos \cite{roberts2017}.
 
-O desbalanceamento também foi tratado por meio da atribuição de pesos inversamente proporcionais à frequência das classes durante o treinamento. Não foram aplicadas técnicas de reamostragem das classes, preservando-se a distribuição original dos dados. O limiar de classificação foi definido a partir das predições fora da amostra obtidas na validação cruzada, selecionando-se o ponto que maximiza o F1-score.
+Adotou-se a PR-AUC (precisão média, AP) devido ao desbalanceamento, com a prevalência como referência \cite{saito2015}. As métricas complementares foram ROC-AUC, precisão, revocação e F1-score. Partições sem positivos foram excluídas da PR-AUC média, mas suas predições foram mantidas para a definição do limiar.
+
+Os modelos utilizaram pesos inversamente proporcionais à frequência das classes, sem reamostragem. O limiar de cada configuração maximizou o F1-score sobre a média das predições fora da amostra das três repetições.
+
 \subsection{Modelos e protocolo estatístico}
-% baseline + 3 famílias; folds idênticos; teste escolhido; efeito e IC.
-Inicialmente, foram estabelecidos dois modelos de referência (baselines): a persistência, que prevê a ocorrência de desmatamento com base no registro do ano anterior, e a classe majoritária, que atribui a classe mais frequente no conjunto de treinamento. Esses modelos foram utilizados como referência para avaliar os ganhos obtidos com a aplicação das técnicas de Machine Learning.
 
-Foram selecionados três modelos de classificação supervisionada: regressão logística, Random Forest e Gradient Boosting. A regressão logística foi adotada por sua simplicidade e facilidade de interpretação. A Random Forest permite identificar relações não lineares entre os atributos por meio da combinação de árvores de decisão, enquanto o Gradient Boosting utiliza árvores construídas sequencialmente, buscando corrigir os erros das etapas anteriores.
+Os baselines foram a persistência (prevê desmatamento em $t$ quando ocorreu em $t-1$, assumindo ausência quando não há registro anterior) e a classe majoritária do treino.
 
-O ajuste dos hiperparâmetros foi realizado por busca em grade, utilizando exclusivamente os dados de treinamento e as partições de validação. Para a regressão logística, foram avaliados quatro valores do parâmetro de regularização C (0,01; 0,1; 1 e 10). Na Random Forest, foram utilizadas 200 árvores, variando a profundidade máxima (6, 10 e sem limite) e o número mínimo de observações por folha (5 e 20). Para o Gradient Boosting, foram avaliadas duas taxas de aprendizado (0,05 e 0,1) e duas profundidades máximas (3 e 6), mantendo 200 iterações e a parada antecipada desativada.
+Compararam-se regressão logística (linear e interpretável), Random Forest (bagging de árvores) e Gradient Boosting baseado em histogramas (boosting). A busca em grade, restrita ao treino, avaliou 14 combinações por conjunto de atributos: regressão logística, $C$ (0,01; 0,1; 1; 10); Random Forest, 200 árvores, profundidade (6, 10 ou sem limite) e mínimo por folha (5, 20); Gradient Boosting, taxa de aprendizado (0,05; 0,1), profundidade (3, 6) e até 200 iterações, mantendo a parada antecipada automática, que, em treinos com mais de 10 mil observações, reserva 10\% para validação interna e interrompe o ajuste após 10 iterações sem melhora suficiente.
 
-A avaliação foi organizada em dois protocolos distintos. O primeiro teve como finalidade selecionar o modelo com melhor desempenho, utilizando a validação cruzada espacial com cinco partições e três repetições. Cada modelo foi avaliado com e sem o atributo de distância à via principal, proveniente do OpenStreetMap (OSM), permitindo analisar sua contribuição e o possível efeito do vazamento temporal. A configuração com maior PR-AUC média na validação foi selecionada, mantendo o período de 2023 a 2025 exclusivamente para a avaliação final.
+No primeiro protocolo, cada modelo foi avaliado com e sem a distância à via principal (OSM), utilizando a validação espacial descrita anteriormente. O campeão foi escolhido pela maior PR-AUC média de validação. As configurações foram reajustadas no treino completo e avaliadas uma única vez por execução no teste temporal (2023--2025). A ablação do OSM utilizou IC de 95\% para a diferença de PR-AUC no teste, com 500 reamostragens de blocos sobre as predições, sem influenciar a seleção.
 
-O segundo protocolo teve como objetivo comparar estatisticamente o desempenho dos três modelos com o baseline de persistência. Para essa etapa, foi excluído o atributo de distância à via principal e foram utilizados os anos de 2021 e 2022 para validação, considerando apenas anos anteriores e blocos espaciais distintos para treinamento. Com cinco partições espaciais e três repetições para cada ano, foram realizadas 30 avaliações pareadas. Em cada avaliação, os hiperparâmetros foram selecionados por uma validação interna com três partições espaciais e separação temporal.
+No segundo protocolo, compararam-se os três modelos e a persistência, sem OSM, em 2021 e 2022, com treino em anos anteriores e exclusão dos blocos de validação. Cinco partições e três repetições por ano totalizaram 30 avaliações pareadas. A validação aninhada utilizou três partições espaciais no último ano de cada treino externo, com treino interno em anos anteriores e blocos distintos. Selecionaram-se hiperparâmetros pela PR-AUC média e limiares pelo F1-score das predições internas fora da amostra, seguidos do reajuste no treino externo completo.
 
-Para a comparação estatística, utilizou-se o teste de Friedman, cuja hipótese nula considera que os modelos apresentam o mesmo desempenho em termos de postos médios. Adotou-se o nível de significância nominal de 5% e o pós-teste de Nemenyi para realizar comparações múltiplas entre os modelos, conforme a abordagem apresentada por Demšar (2006). Também foi utilizado o delta de Cliff (Cliff, 1993) para avaliar a magnitude das diferenças entre as distribuições de desempenho.
+Aplicaram-se Friedman (hipótese nula de igualdade dos postos médios), Nemenyi para comparações múltiplas, com significância nominal de 5\% \cite{demsar2006}, e delta de Cliff sobre distribuições não pareadas de PR-AUC por partição. Além da média e do desvio-padrão das 30 avaliações, calculou-se a PR-AUC global média, reunindo as predições dos dois anos e de todas as partições por repetição e calculando a média das três APs globais. Seu IC de 95\% foi obtido por bootstrap espacial (10.000 reamostragens), sem reajuste dos modelos. A dependência entre avaliações torna a inferência exploratória.
 
-Os intervalos de confiança de 95% foram estimados por bootstrap espacial, com 10.000 reamostragens dos blocos. Esses intervalos foram calculados sobre a PR-AUC global média, obtida pela combinação das predições de cada repetição. Devido à dependência espacial e temporal entre as avaliações, os resultados dos testes estatísticos foram interpretados de maneira exploratória, não constituindo, isoladamente, evidência confirmatória de superioridade entre os modelos.
+\section{Resultados em PR-AUC}
 
-\section{Resultados}
-% \input{../reports/tables/tabela-comparativa.tex}
-% \includegraphics[width=\linewidth]{../reports/figures/figura-comparacao.png}
-preencher.
+Nesta seção, são apresentados os resultados de desempenho dos modelos, a comparação estatística, a interpretação dos atributos mais relevantes e a análise de desempenho por subgrupos e dos erros de classificação.
+
+\subsection{Desempenho dos modelos em PR-AUC}
+
+O Gradient Boosting com OSM foi selecionado pela maior PR-AUC média na validação (0,205), alcançando 0,227 no teste temporal. Embora a Random Forest tenha obtido 0,231, a seleção foi realizada exclusivamente pela validação. O campeão superou a persistência (0,149) e a classe majoritária (0,079), indicando aprendizado além da regra de persistência.
+
+No limiar de 0,721, o campeão apresentou precisão de 0,216, revocação de 0,457 e F1-score de 0,293. O limiar corresponde a uma pontuação de risco não calibrada. A Tabela~\ref{tab:comparacao-modelos} apresenta os desempenhos das configurações avaliadas.
+
+\input{../reports/tables/tabela-comparativa.tex}
+\subsection{Comparação estatística dos modelos}
+
+Nas 30 avaliações espaço-temporais sem OSM, a Random Forest apresentou a maior PR-AUC média por partição (0,199). A Tabela~\ref{tab:comparacao-estatistica} e a Figura~\ref{fig:comparacao-estatistica} apresentam os resultados e os intervalos de confiança.
+
+O teste de Friedman indicou rejeição nominal da hipótese nula ($\chi^2(3)=69{,}72$; $p=4{,}90 \times 10^{-15}$). No pós-teste de Nemenyi, as comparações dos modelos treinados com a persistência apresentaram $p$ ajustado inferior a 0,05. O delta de Cliff da Random Forest em relação à persistência foi de +0,627. Entretanto, não foi detectada diferença entre Random Forest e Gradient Boosting ($p$ ajustado = 0,805; delta de Cliff = +0,080 para a Random Forest). A dependência entre partições e anos limita a inferência, não justificando a substituição do modelo campeão.
+\input{../reports/tables/tabela-estatistica.tex}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{../reports/figures/fig09_ap_t15.png}
+    \caption{PR-AUC global média dos modelos e intervalos de confiança de 95\%.}
+    \label{fig:comparacao-estatistica}
+\end{figure}
+\subsection{Interpretação do modelo}
+
+Na Figura~\ref{fig:importancia-atributos}, as maiores quedas de PR-AUC por permutação foram as do desmatamento anterior (0,078) e acumulado (0,062). Vegetação nativa, distância à via principal e focos em um raio de 5 km tiveram menor importância; precipitação e focos na célula, importância praticamente nula.
+
+Na regressão logística, o aumento de um desvio-padrão no desmatamento anterior, no acumulado e na distância à via principal multiplicou as chances estimadas por 1,56, 1,41 e 0,71, respectivamente. Esses resultados são coerentes com a expansão do desmatamento a partir de áreas já abertas e a associação com o acesso viário, sem estabelecer causalidade. A combinação do histórico com o contexto da paisagem ajuda a explicar o ganho sobre a persistência.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{../reports/figures/fig06_importancia.png}
+    \caption{Importância dos atributos por permutação no modelo campeão.}
+    \label{fig:importancia-atributos}
+\end{figure}
+\subsection{Desempenho por subgrupos e análise de erros}
+
+Petrolina apresentou maior PR-AUC (0,245) que Juazeiro (0,189), mas também maior prevalência (12,9\% contra 4,4\%). Juazeiro apresentou melhor desempenho relativo à prevalência, porém menor revocação (0,36 contra 0,51), deixando proporcionalmente mais eventos sem sinalização. A maior PR-AUC anual ocorreu em 2024 (0,289) e a menor em 2025 (0,206), conforme a Figura~\ref{fig:desempenho-subgrupos}.
+
+O falso positivo (Petrolina, 2023; pontuação 0,96) apresentou desmatamento anterior e seis focos de queimada em 5 km, mas sem novo desmatamento. O falso negativo (Juazeiro, 2023; 0,03) não possuía histórico nem focos de queimada, estava a 14,6 km da via principal e apresentava 0\% de vegetação nativa no MapBiomas, apesar do desmatamento registrado pelo PRODES, sugerindo divergência entre as fontes.
+
+O caso limítrofe (Petrolina, 2024; 0,721) ficou ligeiramente abaixo do limiar, sem desmatamento observado. Esses casos reforçam o uso do modelo para priorização do monitoramento, não como comprovação de infrações.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.60\linewidth]{../reports/figures/fig07_subgrupos.png}
+    \caption{Desempenho do modelo por município e ano.}
+    \label{fig:desempenho-subgrupos}
+\end{figure}
 
 \section{Discussão}
-% o que o modelo erra, por subgrupo, interpretação, ameaças à validade.
-preencher.
 
-O modelo tem como finalidade auxiliar no monitoramento ambiental dos municípios de Petrolina e Juazeiro. Este modelo não deve ser usado para identificar infratores, realizar fiscalização em tempo real ou comprovar infrações ambientais. Além disso, os resultados obtidos não devem ser generalizados para outros biomas sem uma avaliação prévia.
+O Gradient Boosting superou os baselines em PR-AUC, indicando potencial para o monitoramento ambiental, embora a comparação estatística exploratória não sustente sua superioridade definitiva sobre os demais modelos.
+
+A relevância do histórico de desmatamento e da proximidade às vias é coerente com Cué La Rosa et al. \cite{cuelarosa2024} e Rojas et al. \cite{rojas2021}, respectivamente. Diferenças geográficas, espaciais e metodológicas limitam a comparação direta dos desempenhos.
+
+O modelo pode auxiliar a CPRH e o INEMA na priorização de áreas para análise por imagens de satélite, contribuindo potencialmente para as metas 15.2 e 15.3 do ODS 15. Não deve ser utilizado para identificar infratores, fiscalizar em tempo real ou comprovar infrações ambientais.
+
+\subsection{Limitações e trabalhos futuros}
+
+A dependência do histórico dificulta a identificação de novas frentes de desmatamento. Destacam-se ainda as divergências entre PRODES e MapBiomas, o desbalanceamento, a variação anual da prevalência e a dependência espaço-temporal. A malha viária fixa apresenta risco de vazamento residual, embora a ablação não tenha identificado diferença detectável no teste. O recorte de dois municípios implica possível viés de seleção e limita a validade externa. As pontuações não são probabilidades calibradas.
+
+Como trabalhos futuros, propõe-se ampliar o recorte geográfico, investigar divergências entre as fontes, incorporar malhas viárias históricas, calibrar as pontuações e avaliar métodos estatísticos adequados à dependência espaço-temporal.
 
 \section{Conclusão}
-% resposta à pergunta, decisão recomendada, limitações, trabalho futuro.
-preencher.
+
+O Gradient Boosting apresentou PR-AUC de 0,227 no teste temporal, superando a persistência (0,149) na previsão anual do risco de desmatamento. Recomenda-se seu uso como apoio ao monitoramento ambiental em Petrolina e Juazeiro, considerando a dependência do histórico e a necessidade de validação em outras regiões da Caatinga.
 
 \section*{Disponibilidade}
-Código, dados (link/hash) e instruções: preencher (URL do repositório, tag
-\texttt{v1.0-entrega}, comando \texttt{docker run}).
+
+O código e as instruções de reprodução estão disponíveis em
+\url{https://github.com/RodrigoBertipalha/projeto-ml-ods}, com a versão final prevista na tag \texttt{v1.0-entrega}.
+
+A base processada encontra-se na release \texttt{base-v1.0}, com verificação por SHA-256. O ambiente utiliza a imagem Docker \texttt{python:3.13-slim}, executando-se \texttt{docker build -t projeto-ml .} e \texttt{docker run -{}-rm projeto-ml}. A reprodução em ambiente limpo foi validada pelo GitHub Actions, com tolerância de $\pm 0{,}001$ na PR-AUC de teste dos modelos.
 \section*{Declaração de uso de inteligência artificial generativa}
 
-Durante o desenvolvimento deste trabalho, foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code para auxiliar nas diferentes etapas do projeto. Na pesquisa acadêmica, essas ferramentas contribuíram para a busca de referências, a compreensão dos artigos científicos, a organização das informações e o apoio à escrita e revisão dos textos.
+Foram utilizadas as ferramentas ChatGPT, Codex, Claude, Claude Code e T3 Code no apoio à pesquisa bibliográfica, escrita e revisão textual, planejamento de tarefas, desenvolvimento de scripts, processamento de dados, implementação de códigos, documentação e gerenciamento do GitHub.
 
-Na parte técnica, foram utilizadas no planejamento e na distribuição das tarefas, na consulta aos requisitos do professor, na geração de scripts para construção e processamento da base de dados, na implementação e correção de códigos, na documentação técnica e no gerenciamento de issues, commits e pull requests no GitHub.
-
-A verificação dos conteúdos gerados com auxílio dessas ferramentas ocorreu por meio da revisão manual dos textos e códigos, da consulta às fontes originais, da conferência dos requisitos das tarefas e da validação das decisões técnicas pelos integrantes. Também foram realizadas validações com dados externos, regeneração da base de dados com conferência do hash SHA-256 e recálculo dos resultados numéricos apresentados no artigo.
+Os conteúdos foram verificados pelos integrantes mediante revisão de textos e códigos, consulta às fontes originais, conferência dos requisitos, validação das decisões técnicas, validações com dados externos, regeneração da base com conferência do SHA-256 e recálculo dos resultados.
+\begingroup
+\small
 \bibliographystyle{plain}
 \bibliography{referencias}
+\endgroup
 
 \end{document}
