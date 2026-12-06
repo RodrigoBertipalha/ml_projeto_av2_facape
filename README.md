@@ -83,7 +83,7 @@ docker build -t projeto-ml .
 docker run --rm projeto-ml
 ```
 
-O comando padrão executa `make reproduzir` (`make all`), que baixa a base processada da [release base-v1.0](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0) se ela não existir em `data/processed/`, verifica o SHA-256 e executa em sequência os baselines (`src.baselines`), o treino e avaliação dos modelos (`src.train`), os testes estatísticos (`src.evaluation.testes_estatisticos`), a interpretação do campeão (`src.evaluation.interpretacao`) e o registro de ambiente (`reports/environment.json`).
+O comando padrão executa `make reproduzir` (`make all`), que baixa a base processada da [release base-v1.0](https://github.com/RodrigoBertipalha/projeto-ml-ods/releases/tag/base-v1.0) se ela não existir em `data/processed/`, verifica o SHA-256 e executa em sequência os baselines (`src.baselines`), o treino e avaliação dos modelos (`src.train`), os testes estatísticos (`src.evaluation.testes_estatisticos`), a interpretação do campeão (`src.evaluation.interpretacao`), a geração automática das tabelas LaTeX do artigo (`src.evaluation.gerar_tabelas_artigo`) e o registro de ambiente (`reports/environment.json`).
 
 Para salvar os resultados gerados (`experiments/` e `reports/`) no computador e registrar o commit na imagem:
 
