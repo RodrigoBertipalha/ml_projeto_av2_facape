@@ -25,6 +25,12 @@ O projeto está vinculado ao **ODS 15 — Vida Terrestre**, em especial às meta
 
 A intenção é apoiar órgãos ambientais na priorização de células para análise por imagens de satélite, conforme um limiar definido na validação. Consulte a [proposta](docs/proposta.md) e as [decisões técnicas](docs/decisoes-tecnicas.md).
 
+## Decisão
+
+Se o modelo indicar risco de desmatamento igual ou superior ao limiar c, definido na validação, propõe-se que as equipes de monitoramento ambiental da Agência Estadual de Meio Ambiente (CPRH), em Pernambuco, e do Instituto do Meio Ambiente e Recursos Hídricos (INEMA), na Bahia, priorizem a análise da célula por imagens de satélite em até sete dias. O limiar c e o modelo campeão estão em [`reports/tables/limiar_c.json`](reports/tables/limiar_c.json).
+
+**Uso inadequado:** o risco previsto serve apenas para priorizar a análise por imagens. O modelo não deve ser usado para autuar nem como prova de infração ambiental: ele não verifica a legalidade da supressão, e o PRODES apenas quantifica e espacializa as ocorrências.
+
 ## Dados
 
 O estudo utiliza células de 1 km² e rótulos anuais de 2017 a 2025. O alvo indica incremento de desmatamento PRODES de pelo menos 1 hectare na célula e no ano. As fontes utilizadas no recorte de teste são:
