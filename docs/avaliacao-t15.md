@@ -30,7 +30,7 @@ a busca de hiperparâmetros em 3 folds espaciais. Cada ajuste interno usa
 anos anteriores e exclui os blocos de sua validação. Selecionamos os
 hiperparâmetros pela maior AP média interna e escolhemos o limiar que
 maximiza F1 na curva precisão–revocação das previsões internas fora da
-amostra. O modelo é então reajustado em todo o treino externo. A tabela
+amostra. O modelo é então reajustado no treino externo inteiro. A tabela
 de limiares registra os parâmetros, o limiar e a precisão e revocação
 observadas na validação externa. Cada limiar pertence ao seu ajuste.
 
@@ -69,7 +69,7 @@ ele trata essas distribuições como amostras não pareadas e não mede
 diretamente as diferenças entre modelos no mesmo fold, ano e repetição.
 Seu sinal indica a direção do efeito para o primeiro modelo do par, e sua
 interpretação é exploratória. Uma análise confirmatória exigiria um desenho e um
-método de inferência adequados à dependência espacial e temporal.
+procedimento de inferência adequados à dependência espacial e temporal.
 
 O bootstrap não reajusta os
 modelos nem estima a incerteza sobre novos anos. A avaliação reproduz a
